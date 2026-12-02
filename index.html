@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>BioMaster XI — Modul Belajar & Simulasi Ulangan Biologi</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -16,32 +16,29 @@
         extend: {
           fontFamily: {
             sans: ['Inter', 'sans-serif'],
-          },
-          colors: {
-            bio: {
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              200: '#a7f3d0',
-              300: '#6ee7b7',
-              400: '#34d399',
-              500: '#10b981',
-              600: '#059669',
-              700: '#047857',
-              800: '#065f46',
-              900: '#064e3b',
-            }
           }
         }
       }
     };
   </script>
   <style>
-    body {
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: rgba(16, 185, 129, 0.15);
+    }
+    html, body {
       font-family: 'Inter', sans-serif;
       background-color: #f8fafc;
       color: #0f172a;
+      overflow-x: hidden;
+      max-width: 100vw;
     }
-    /* Custom scrollbar untuk panel navigasi soal */
+    /* Pastikan semua tombol & elemen interaktif sangat responsif saat disentuh di HP */
+    button, [role="button"], .interactive-hotspot {
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+    /* Custom scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -58,59 +55,64 @@
       background: #94a3b8;
     }
     .fade-in {
-      animation: fadeIn 0.25s ease-in-out;
+      animation: fadeIn 0.22s ease-out;
     }
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+    .interactive-hotspot {
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .interactive-hotspot:hover, .interactive-hotspot:active {
+      filter: brightness(0.92);
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-800">
 
   <!-- =========================================================
-       HEADER & NAVIGASI UTAMA
+       HEADER & NAVIGASI UTAMA (STICKY, HIGH Z-INDEX, MOBILE FRIENDLY)
        ========================================================= -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-2.5 sm:py-3 gap-2.5">
         <!-- Logo & Judul -->
         <div class="flex items-center justify-between">
-          <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('home')">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-200">
-              <!-- Ikon Mikroskop/Sel SVG -->
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <button type="button" onclick="switchTab('home')" class="flex items-center gap-2.5 text-left focus:outline-none">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-200 shrink-0">
+              <svg class="w-5 h-5 sm:w-6 sm:h-6 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
               </svg>
             </div>
             <div>
-              <h1 class="text-lg font-extrabold tracking-tight text-slate-900 leading-tight">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-tight">
                 BioMaster <span class="text-emerald-600">XI</span>
               </h1>
-              <p class="text-xs text-slate-500 font-medium">Jaringan Tumbuhan & Jaringan Hewan</p>
+              <p class="text-[11px] sm:text-xs text-slate-500 font-medium">Jaringan Tumbuhan & Jaringan Hewan</p>
             </div>
-          </div>
+          </button>
 
-          <!-- Status Timer Singkat di Mobile jika Ujian Berwaktu Aktif -->
-          <div id="mobileTimerBadge" class="hidden md:hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
+          <!-- Badge Timer Singkat di Mobile saat Ujian Berwaktu Aktif -->
+          <div id="mobileTimerBadge" class="hidden md:hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
             <span>⏱️</span>
             <span id="mobileTimerText">60:00</span>
           </div>
         </div>
 
         <!-- Navigasi 3 Bagian Utama -->
-        <nav class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/80">
-          <button id="nav-home" onclick="switchTab('home')" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 bg-white text-emerald-700 shadow-sm">
-            <span>🏠</span>
-            <span>Beranda</span>
+        <nav aria-label="Navigasi Utama" class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+          <button type="button" id="nav-home" onclick="switchTab('home')" class="nav-btn min-h-[42px] px-2 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-white text-emerald-700 shadow-sm">
+            <span class="pointer-events-none">🏠</span>
+            <span class="pointer-events-none">Beranda</span>
           </button>
-          <button id="nav-modul" onclick="switchTab('modul')" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900">
-            <span>📚</span>
-            <span>Modul Belajar</span>
+          <button type="button" id="nav-modul" onclick="switchTab('modul')" class="nav-btn min-h-[42px] px-2 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900">
+            <span class="pointer-events-none">📚</span>
+            <span class="pointer-events-none">Modul Belajar</span>
           </button>
-          <button id="nav-quiz" onclick="switchTab('quiz')" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900">
-            <span>📝</span>
-            <span>Simulasi Ulangan</span>
+          <button type="button" id="nav-quiz" onclick="switchTab('quiz')" class="nav-btn min-h-[42px] px-2 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900">
+            <span class="pointer-events-none">📝</span>
+            <span class="pointer-events-none">Simulasi Ulangan</span>
           </button>
         </nav>
       </div>
@@ -120,16 +122,16 @@
   <!-- =========================================================
        KONTEN UTAMA
        ========================================================= -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
 
     <!-- =======================================================
          BAGIAN 1: BERANDA / PILIH MODE
          ======================================================= -->
-    <section id="section-home" class="fade-in space-y-8">
+    <section id="section-home" class="fade-in space-y-6 sm:space-y-8">
       <!-- Hero Banner -->
       <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-800 via-teal-800 to-slate-900 text-white p-6 sm:p-10 shadow-xl">
         <div class="relative z-10 max-w-3xl space-y-4">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs font-semibold">
+          <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs font-semibold">
             <span>🧬 Asesmen Sumatif Biologi Kelas XI</span>
             <span>•</span>
             <span>40 Kisi-Kisi Lengkap</span>
@@ -138,55 +140,55 @@
             Kuasai Struktur & Fungsi <span class="text-emerald-300">Jaringan Tumbuhan & Hewan</span>
           </h2>
           <p class="text-sm sm:text-base text-emerald-100/90 leading-relaxed">
-            Pelajari rangkuman materi terstruktur sesuai kisi-kisi resmi, amati ilustrasi anatomi jaringan, dan uji kesiapanmu melalui 50 soal interaktif berstandar HOTS.
+            Pelajari rangkuman materi terstruktur sesuai kisi-kisi resmi, eksplorasi diagram anatomi interaktif, dan uji kesiapanmu melalui 50 soal berstandar HOTS.
           </p>
           <div class="pt-2 flex flex-wrap gap-3">
-            <button onclick="switchTab('modul')" class="px-5 py-3 rounded-xl bg-white text-emerald-900 font-bold text-sm hover:bg-emerald-50 transition shadow-md flex items-center gap-2">
-              <span>📖 Pelajari Modul Kisi-Kisi</span>
+            <button type="button" onclick="switchTab('modul')" class="min-h-[46px] px-5 py-3 rounded-xl bg-white text-emerald-900 font-bold text-sm hover:bg-emerald-50 transition shadow-md flex items-center gap-2">
+              <span>📖 Pelajari Modul 40 Kisi-Kisi</span>
             </button>
-            <button onclick="startQuiz('practice')" class="px-5 py-3 rounded-xl bg-emerald-500 text-white font-bold text-sm hover:bg-emerald-400 transition shadow-md flex items-center gap-2">
+            <button type="button" onclick="startQuiz('practice')" class="min-h-[46px] px-5 py-3 rounded-xl bg-emerald-500 text-white font-bold text-sm hover:bg-emerald-400 transition shadow-md flex items-center gap-2">
               <span>⚡ Mulai Latihan Soal</span>
             </button>
           </div>
         </div>
-        <!-- Dekorasi Sel SVG di Latar -->
+        <!-- Dekorasi Sel SVG di Latar (pointer-events-none agar tidak menghalangi tap) -->
         <svg class="hidden lg:block absolute right-6 bottom-0 w-72 h-72 text-emerald-400/15 pointer-events-none" viewBox="0 0 200 200" fill="currentColor">
           <path d="M45,-75C58.8,-68.3,70.8,-57.2,79.2,-43.7C87.6,-30.2,92.4,-15.1,91.1,-0.8C89.8,13.6,82.4,27.2,73.1,39.2C63.8,51.2,52.6,61.6,39.6,69.5C26.6,77.4,13.3,82.8,-0.8,84.2C-14.9,85.6,-29.8,83,-43.1,75.4C-56.4,67.8,-68.1,55.2,-76.2,40.8C-84.3,26.4,-88.8,10.2,-87.5,-5.5C-86.2,-21.2,-79.1,-36.4,-68.5,-48.6C-57.9,-60.8,-43.8,-70,-29.3,-76.3C-14.8,-82.6,0.1,-86,14.8,-83.9C29.5,-81.8,31.2,-81.7,45,-75Z" transform="translate(100 100)" />
         </svg>
       </div>
 
       <!-- Ringkasan Struktur Ujian & Kisi-Kisi -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-start gap-4">
-          <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold text-lg shrink-0">50</div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold text-base shrink-0">50</div>
           <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Butir Soal</p>
-            <h3 class="text-base font-bold text-slate-800 mt-0.5">Komprehensif</h3>
-            <p class="text-xs text-slate-500 mt-1">Mencakup 40 kisi-kisi + 10 soal pengayaan HOTS.</p>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Soal</p>
+            <h3 class="text-sm sm:text-base font-bold text-slate-800 mt-0.5">Komprehensif</h3>
+            <p class="text-xs text-slate-500 mt-1">40 kisi-kisi + 10 soal pengayaan HOTS.</p>
           </div>
         </div>
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-start gap-4">
-          <div class="w-11 h-11 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center font-extrabold text-lg shrink-0">30</div>
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center font-extrabold text-base shrink-0">30</div>
           <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pilihan Ganda</p>
-            <h3 class="text-base font-bold text-slate-800 mt-0.5">Nomor 1–25 & 41–45</h3>
-            <p class="text-xs text-slate-500 mt-1">Konsep inti jaringan & analisis studi kasus.</p>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">PG Biasa</p>
+            <h3 class="text-sm sm:text-base font-bold text-slate-800 mt-0.5">No. 1–25 & 41–45</h3>
+            <p class="text-xs text-slate-500 mt-1">Konsep inti & analisis studi kasus.</p>
           </div>
         </div>
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-start gap-4">
-          <div class="w-11 h-11 rounded-xl bg-cyan-100 text-cyan-700 flex items-center justify-center font-extrabold text-lg shrink-0">7</div>
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-cyan-100 text-cyan-700 flex items-center justify-center font-extrabold text-base shrink-0">7</div>
           <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">PG Kompleks</p>
-            <h3 class="text-base font-bold text-slate-800 mt-0.5">Nomor 26–30 & 46–47</h3>
-            <p class="text-xs text-slate-500 mt-1">Multiple response (pilih semua yang benar).</p>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">PG Kompleks</p>
+            <h3 class="text-sm sm:text-base font-bold text-slate-800 mt-0.5">No. 26–30 & 46–47</h3>
+            <p class="text-xs text-slate-500 mt-1">Multiple response (lebih dari satu benar).</p>
           </div>
         </div>
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-start gap-4">
-          <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-extrabold text-lg shrink-0">13</div>
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-extrabold text-base shrink-0">13</div>
           <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Benar / Salah</p>
-            <h3 class="text-base font-bold text-slate-800 mt-0.5">Nomor 31–40 & 48–50</h3>
-            <p class="text-xs text-slate-500 mt-1">Verifikasi konsep struktur & fisiologi jaringan.</p>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Benar / Salah</p>
+            <h3 class="text-sm sm:text-base font-bold text-slate-800 mt-0.5">No. 31–40 & 48–50</h3>
+            <p class="text-xs text-slate-500 mt-1">Verifikasi struktur & fisiologi jaringan.</p>
           </div>
         </div>
       </div>
@@ -194,30 +196,30 @@
       <!-- Pilihan Mode Pengerjaan -->
       <div>
         <div class="mb-4">
-          <h3 class="text-xl font-extrabold text-slate-900">Pilih Mode Simulasi Ulangan</h3>
-          <p class="text-sm text-slate-500">Sesuaikan mode pengerjaan dengan kebutuhan belajarmu saat ini.</p>
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Pilih Mode Simulasi Ulangan</h3>
+          <p class="text-xs sm:text-sm text-slate-500">Sesuaikan mode pengerjaan dengan kebutuhan belajarmu saat ini.</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
           <!-- Mode 1: Mode Latihan -->
-          <div class="bg-white rounded-3xl p-6 sm:p-7 border-2 border-emerald-100 hover:border-emerald-400 transition-all shadow-sm hover:shadow-md flex flex-col justify-between">
-            <div class="space-y-4">
+          <div class="bg-white rounded-3xl p-5 sm:p-7 border-2 border-emerald-100 hover:border-emerald-400 transition-all shadow-sm flex flex-col justify-between">
+            <div class="space-y-3">
               <div class="flex items-center justify-between">
                 <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Direkomendasikan untuk Belajar</span>
                 <span class="text-2xl">💡</span>
               </div>
-              <h4 class="text-xl font-extrabold text-slate-900">Mode Latihan (Pembahasan Langsung)</h4>
-              <p class="text-sm text-slate-600 leading-relaxed">
-                Cocok untuk pendalaman konsep tiap nomor kisi-kisi. Tanpa batasan waktu, dan kamu bisa langsung menekan tombol <strong>"Cek Jawaban"</strong> untuk melihat kunci beserta penjelasan ilmiahnya di setiap soal.
+              <h4 class="text-lg sm:text-xl font-extrabold text-slate-900">Mode Latihan (Pembahasan Langsung)</h4>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Tanpa batasan waktu, dan kamu dapat menekan <strong>"Cek Jawaban"</strong> untuk langsung melihat kunci beserta pembahasan ilmiah di setiap soal.
               </p>
-              <ul class="space-y-2 text-xs sm:text-sm text-slate-600 pt-1">
+              <ul class="space-y-1.5 text-xs sm:text-sm text-slate-600 pt-1">
                 <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> Bebas waktu (santai & mendalam)</li>
                 <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> Umpan balik & pembahasan instan per soal</li>
                 <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> Tetap menghasilkan rekap skor & analisis akhir</li>
               </ul>
             </div>
-            <div class="pt-6">
-              <button onclick="startQuiz('practice')" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition shadow-sm flex items-center justify-center gap-2">
+            <div class="pt-5">
+              <button type="button" onclick="startQuiz('practice')" class="min-h-[46px] w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition shadow-sm flex items-center justify-center gap-2">
                 <span>Mulai Mode Latihan</span>
                 <span>→</span>
               </button>
@@ -225,24 +227,24 @@
           </div>
 
           <!-- Mode 2: Mode Simulasi Ulangan Berwaktu -->
-          <div class="bg-white rounded-3xl p-6 sm:p-7 border-2 border-teal-100 hover:border-teal-400 transition-all shadow-sm hover:shadow-md flex flex-col justify-between">
-            <div class="space-y-4">
+          <div class="bg-white rounded-3xl p-5 sm:p-7 border-2 border-teal-100 hover:border-teal-400 transition-all shadow-sm flex flex-col justify-between">
+            <div class="space-y-3">
               <div class="flex items-center justify-between">
                 <span class="px-3 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-bold">Uji Kesiapan Ujian</span>
                 <span class="text-2xl">⏱️</span>
               </div>
-              <h4 class="text-xl font-extrabold text-slate-900">Mode Simulasi Ulangan (60 Menit)</h4>
-              <p class="text-sm text-slate-600 leading-relaxed">
-                Rasakan suasana asesmen sesungguhnya dengan penghitung waktu mundur <strong>60 menit</strong> untuk 50 soal. Dilengkapi fitur penanda <strong>"Ragu-ragu"</strong> dan evaluasi nilai komprehensif di akhir ujian.
+              <h4 class="text-lg sm:text-xl font-extrabold text-slate-900">Mode Simulasi Ulangan (60 Menit)</h4>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Rasakan suasana asesmen sesungguhnya dengan timer mundur <strong>60 menit</strong> untuk 50 soal, fitur tandai <strong>"Ragu-ragu"</strong>, dan evaluasi nilai akhir.
               </p>
-              <ul class="space-y-2 text-xs sm:text-sm text-slate-600 pt-1">
+              <ul class="space-y-1.5 text-xs sm:text-sm text-slate-600 pt-1">
                 <li class="flex items-center gap-2"><span class="text-teal-600 font-bold">✓</span> Timer hitung mundur otomatis 60:00 menit</li>
-                <li class="flex items-center gap-2"><span class="text-teal-600 font-bold">✓</span> Fitur tandai soal Ragu-ragu & navigasi cepat 1–50</li>
-                <li class="flex items-center gap-2"><span class="text-teal-600 font-bold">✓</span> Rapor evaluasi per subtopik & pembahasan lengkap di akhir</li>
+                <li class="flex items-center gap-2"><span class="text-teal-600 font-bold">✓</span> Navigasi cepat nomor 1–50 & penanda Ragu-ragu</li>
+                <li class="flex items-center gap-2"><span class="text-teal-600 font-bold">✓</span> Rapor evaluasi per subtopik & review semua soal</li>
               </ul>
             </div>
-            <div class="pt-6">
-              <button onclick="startQuiz('exam')" class="w-full py-3.5 px-5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm transition shadow-sm flex items-center justify-center gap-2">
+            <div class="pt-5">
+              <button type="button" onclick="startQuiz('exam')" class="min-h-[46px] w-full py-3.5 px-5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm transition shadow-sm flex items-center justify-center gap-2">
                 <span>Mulai Simulasi Ulangan (60 Menit)</span>
                 <span>→</span>
               </button>
@@ -252,21 +254,21 @@
       </div>
 
       <!-- Peta Kisi-Kisi Singkat -->
-      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
-            <h3 class="text-lg font-extrabold text-slate-900">Peta Cakupan 40 Kisi-Kisi Asesmen</h3>
-            <p class="text-xs text-slate-500">Seluruh 50 soal pada aplikasi ini dipetakan secara presisi terhadap 40 indikator kisi-kisi.</p>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Peta Cakupan 40 Kisi-Kisi Asesmen</h3>
+            <p class="text-xs text-slate-500">Seluruh 50 soal dipetakan secara presisi terhadap 40 indikator kisi-kisi resmi.</p>
           </div>
-          <button onclick="switchTab('modul')" class="text-xs font-bold text-emerald-600 hover:text-emerald-700 underline">
-            Buka Ringkasan Materi Lengkap →
+          <button type="button" onclick="switchTab('modul')" class="text-left sm:text-right text-xs font-bold text-emerald-600 hover:text-emerald-700 underline py-1">
+            Buka Modul Belajar 40 Kisi-Kisi →
           </button>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
           <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-100 space-y-1.5">
             <p class="font-bold text-emerald-900 text-sm">A. Pilihan Ganda (No. 1–25)</p>
-            <p class="text-slate-600">• <strong>No. 1–15:</strong> Meristem apikal, kolenkim, kutikula, xilem, floem, sklerenkim, parenkim air & cadangan, aerenkim, kambium vaskular, stomata, rambut akar, palisade, berkas pengangkut daun.</p>
-            <p class="text-slate-600">• <strong>No. 16–25:</strong> Epitel pipih alveolus, epitel silindris mikrovili, darah, otot rangka, otot polos, otot jantung, tendon, adiposa, neuron, kartilago.</p>
+            <p class="text-slate-600 leading-relaxed">• <strong>No. 1–15:</strong> Meristem apikal, kolenkim, kutikula, xilem, floem, sklerenkim, parenkim air & penimbun, aerenkim, kambium vaskular, stomata, rambut akar, palisade, berkas pengangkut daun.</p>
+            <p class="text-slate-600 leading-relaxed">• <strong>No. 16–25:</strong> Epitel pipih alveolus, epitel silindris mikrovili, darah, otot rangka, otot polos, otot jantung, tendon, adiposa, neuron, kartilago.</p>
           </div>
           <div class="p-4 rounded-2xl bg-teal-50/70 border border-teal-100 space-y-1.5">
             <p class="font-bold text-teal-900 text-sm">B. PG Kompleks (No. 26–30)</p>
@@ -278,349 +280,414 @@
           </div>
           <div class="p-4 rounded-2xl bg-cyan-50/70 border border-cyan-100 space-y-1.5">
             <p class="font-bold text-cyan-900 text-sm">C. Benar / Salah & HOTS (No. 31–50)</p>
-            <p class="text-slate-600">• <strong>No. 31–35:</strong> Meristem apikal, floem, dinding lignin xilem, sel parenkim dewasa, meristem interkalar rumput.</p>
-            <p class="text-slate-600">• <strong>No. 36–40:</strong> Susunan epitel, epitel alveolus, otot rangka, diskus interkalaris otot jantung, fungsi neuron.</p>
-            <p class="text-slate-600">• <strong>No. 41–50:</strong> Soal pengayaan HOTS eksperimen & analisis terpadu.</p>
+            <p class="text-slate-600 leading-relaxed">• <strong>No. 31–35:</strong> Meristem apikal, floem, dinding lignin xilem, sel parenkim dewasa, meristem interkalar rumput.</p>
+            <p class="text-slate-600 leading-relaxed">• <strong>No. 36–40:</strong> Susunan epitel, epitel alveolus, otot rangka, diskus interkalaris otot jantung, fungsi neuron.</p>
+            <p class="text-slate-600 leading-relaxed">• <strong>No. 41–50:</strong> Soal pengayaan HOTS eksperimen & analisis terpadu.</p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- =======================================================
-         BAGIAN 2: MODUL BELAJAR LENGKAP (KISI-KISI 1–40)
+         BAGIAN 2: MODUL BELAJAR LENGKAP (KISI-KISI 1–40 + SEARCH FIX)
          ======================================================= -->
-    <section id="section-modul" class="hidden fade-in space-y-8">
-      <!-- Header Modul + Filter & Pencarian -->
-      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <section id="section-modul" class="hidden fade-in space-y-6">
+      <!-- Header Modul + Kotak Search & Tombol Filter -->
+      <div class="relative z-20 bg-white rounded-3xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
-            <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-1.5">
               Modul Ringkasan Terstruktur • Kisi-Kisi 1–40
             </span>
-            <h2 class="text-2xl font-extrabold text-slate-900">Materi Jaringan Tumbuhan & Jaringan Hewan</h2>
-            <p class="text-sm text-slate-500 mt-1">Pelajari konsep kunci, mekanisme fisiologis, tabel perbandingan, serta diagram struktur jaringan.</p>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Materi Jaringan Tumbuhan & Jaringan Hewan</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Ketik kata kunci atau pilih kategori untuk memfilter seluruh 40 kisi-kisi secara instan.</p>
           </div>
-          <button onclick="startQuiz('practice')" class="shrink-0 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
-            Uji Pemahaman (50 Soal) →
+          <button type="button" onclick="startQuiz('practice')" class="min-h-[44px] shrink-0 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-1.5">
+            <span>Uji Pemahaman (50 Soal) →</span>
           </button>
         </div>
 
-        <!-- Bar Pencarian & Filter Kategori -->
-        <div class="flex flex-col sm:flex-row gap-3">
-          <div class="relative flex-1">
-            <span class="absolute inset-y-0 left-3.5 flex items-center text-slate-400">🔍</span>
+        <!-- Bar Pencarian dengan Ikon pointer-events-none dan Tombol Clear Cepat -->
+        <div class="space-y-3">
+          <div class="relative w-full">
+            <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400 text-base">
+              🔍
+            </span>
             <input
-              type="text"
-              id="moduleSearchInput"
-              oninput="filterModules()"
-              placeholder="Cari materi (misal: kutikula, turgor, xilem, alveolus, diskus interkalaris, tendon)..."
-              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm"
+              type="search"
+              id="searchInput"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+              placeholder="Cari materi (misal: kutikula, turgor, xilem, alveolus, neuron, tendon)..."
+              class="w-full min-h-[46px] pl-10 pr-11 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:outline-none text-sm text-slate-800 placeholder-slate-400 transition"
             />
+            <button
+              type="button"
+              id="clearSearchBtn"
+              aria-label="Hapus pencarian"
+              onclick="clearSearchInput()"
+              class="hidden absolute inset-y-0 right-2 my-auto w-8 h-8 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs flex items-center justify-center transition"
+            >
+              ✕
+            </button>
           </div>
-          <div class="flex gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0">
-            <button onclick="setModuleFilter('all')" id="modFilter-all" class="mod-filter-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-sm transition">
-              Semua (40 Kisi)
+
+          <!-- Tombol Filter Kategori (z-index tinggi, touch-action: manipulation, min-h 44px) -->
+          <div class="relative z-20 grid grid-cols-3 gap-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+            <button
+              type="button"
+              id="modFilter-all"
+              onclick="setModuleFilter('all')"
+              class="mod-filter-btn min-h-[44px] px-2 sm:px-3 py-2 rounded-lg text-[11px] sm:text-xs font-extrabold bg-white text-emerald-700 shadow-sm transition flex items-center justify-center text-center leading-tight"
+            >
+              <span id="filterLabel-all" class="pointer-events-none">Semua (40 Kisi)</span>
             </button>
-            <button onclick="setModuleFilter('tumbuhan')" id="modFilter-tumbuhan" class="mod-filter-btn px-3.5 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
-              🌿 Jaringan Tumbuhan
+            <button
+              type="button"
+              id="modFilter-tumbuhan"
+              onclick="setModuleFilter('tumbuhan')"
+              class="mod-filter-btn min-h-[44px] px-2 sm:px-3 py-2 rounded-lg text-[11px] sm:text-xs font-extrabold text-slate-600 hover:text-slate-900 transition flex items-center justify-center text-center leading-tight"
+            >
+              <span id="filterLabel-tumbuhan" class="pointer-events-none">🌿 Tumbuhan (20)</span>
             </button>
-            <button onclick="setModuleFilter('hewan')" id="modFilter-hewan" class="mod-filter-btn px-3.5 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
-              🧬 Jaringan Hewan
+            <button
+              type="button"
+              id="modFilter-hewan"
+              onclick="setModuleFilter('hewan')"
+              class="mod-filter-btn min-h-[44px] px-2 sm:px-3 py-2 rounded-lg text-[11px] sm:text-xs font-extrabold text-slate-600 hover:text-slate-900 transition flex items-center justify-center text-center leading-tight"
+            >
+              <span id="filterLabel-hewan" class="pointer-events-none">🧬 Hewan (20)</span>
+            </button>
+          </div>
+
+          <!-- Status Hasil Pencarian Real-Time -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+            <p id="searchStatusText" class="text-xs font-semibold text-slate-600">
+              Menampilkan semua 40 kisi-kisi materi terstruktur.
+            </p>
+            <button
+              type="button"
+              id="resetAllFiltersBtn"
+              onclick="resetModuleFilters()"
+              class="hidden text-xs font-bold text-emerald-700 hover:text-emerald-800 underline py-1"
+            >
+              Reset Pencarian & Filter
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Visualisasi Diagram Anatomi SVG Edukatif -->
-      <div class="space-y-4">
-        <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-          <span>🔬</span>
-          <span>Diagram Anatomi & Struktur Jaringan Penting</span>
-        </h3>
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <!-- SVG 1: Penampang Melintang Daun Dikotil -->
-          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Kisi-Kisi 3, 11, 14, 15</span>
-                <span class="text-xs text-slate-400">Anatomi Tumbuhan</span>
-              </div>
-              <h4 class="font-bold text-slate-900 text-sm mb-3">Penampang Melintang Daun Dikotil</h4>
-            </div>
-            <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
-              <svg viewBox="0 0 360 210" class="w-full h-auto">
-                <!-- Kutikula Atas -->
-                <rect x="20" y="14" width="210" height="6" rx="3" fill="#f59e0b" />
-                <!-- Epidermis Atas -->
-                <g fill="#a7f3d0" stroke="#059669" stroke-width="1.2">
-                  <rect x="20" y="20" width="35" height="18" />
-                  <rect x="55" y="20" width="35" height="18" />
-                  <rect x="90" y="20" width="35" height="18" />
-                  <rect x="125" y="20" width="35" height="18" />
-                  <rect x="160" y="20" width="35" height="18" />
-                  <rect x="195" y="20" width="35" height="18" />
-                </g>
-                <!-- Mesofil Palisade (Tiang) -->
-                <g fill="#10b981" stroke="#065f46" stroke-width="1.2">
-                  <rect x="24" y="40" width="20" height="52" rx="4" />
-                  <rect x="47" y="40" width="20" height="52" rx="4" />
-                  <rect x="70" y="40" width="20" height="52" rx="4" />
-                  <rect x="93" y="40" width="20" height="52" rx="4" />
-                  <rect x="165" y="40" width="20" height="52" rx="4" />
-                  <rect x="188" y="40" width="20" height="52" rx="4" />
-                  <rect x="211" y="40" width="17" height="52" rx="4" />
-                </g>
-                <!-- Kloroplas titik-titik di Palisade -->
-                <g fill="#064e3b">
-                  <circle cx="34" cy="52" r="2.2"/><circle cx="34" cy="66" r="2.2"/><circle cx="34" cy="80" r="2.2"/>
-                  <circle cx="57" cy="52" r="2.2"/><circle cx="57" cy="66" r="2.2"/><circle cx="57" cy="80" r="2.2"/>
-                  <circle cx="80" cy="52" r="2.2"/><circle cx="80" cy="66" r="2.2"/><circle cx="80" cy="80" r="2.2"/>
-                  <circle cx="175" cy="52" r="2.2"/><circle cx="175" cy="66" r="2.2"/><circle cx="175" cy="80" r="2.2"/>
-                </g>
-                <!-- Berkas Pengangkut (Vaskular) -->
-                <circle cx="139" cy="95" r="24" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" />
-                <!-- Xilem (Bagian Atas) -->
-                <path d="M121 93 A18 18 0 0 1 157 93 Z" fill="#ef4444" />
-                <!-- Floem (Bagian Bawah) -->
-                <path d="M121 97 A18 18 0 0 0 157 97 Z" fill="#3b82f6" />
-                <!-- Mesofil Spons (Bunga Karang) -->
-                <g fill="#6ee7b7" stroke="#059669" stroke-width="1.2">
-                  <circle cx="38" cy="112" r="12"/>
-                  <circle cx="72" cy="118" r="13"/>
-                  <circle cx="52" cy="142" r="12"/>
-                  <circle cx="95" cy="140" r="12"/>
-                  <circle cx="182" cy="114" r="12"/>
-                  <circle cx="210" cy="126" r="13"/>
-                  <circle cx="176" cy="144" r="12"/>
-                </g>
-                <!-- Epidermis Bawah + Stomata -->
-                <g fill="#a7f3d0" stroke="#059669" stroke-width="1.2">
-                  <rect x="20" y="164" width="42" height="18" />
-                  <rect x="62" y="164" width="42" height="18" />
-                  <rect x="148" y="164" width="41" height="18" />
-                  <rect x="189" y="164" width="41" height="18" />
-                </g>
-                <!-- Sel Penjaga & Stoma -->
-                <ellipse cx="116" cy="173" rx="9" ry="6" fill="#047857" />
-                <ellipse cx="136" cy="173" rx="9" ry="6" fill="#047857" />
-                <line x1="126" y1="166" x2="126" y2="180" stroke="#ffffff" stroke-width="2" />
+      <!-- DAFTAR KARTU 40 KISI-KISI (LANGSUNG DI BAWAH SEARCH & FILTER AGAR MUDAH DILIHAT DI HP) -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <span>📑</span>
+            <span>Daftar Rangkuman 40 Kisi-Kisi</span>
+          </h3>
+          <span class="text-[11px] font-medium text-slate-500">Ketuk kartu untuk rincian & latihan soal</span>
+        </div>
 
-                <!-- Label Garis & Teks -->
-                <g font-size="9.5" font-weight="600" fill="#334155">
-                  <text x="242" y="20">1. Kutikula (lilin)</text>
-                  <text x="242" y="36">2. Epidermis Atas</text>
-                  <text x="242" y="64">3. Mesofil Palisade</text>
-                  <text x="242" y="90" fill="#dc2626">4. Xilem (atas)</text>
-                  <text x="242" y="106" fill="#2563eb">5. Floem (bawah)</text>
-                  <text x="242" y="135">6. Mesofil Spons</text>
-                  <text x="242" y="176">7. Stomata & Sel Penjaga</text>
-                </g>
-              </svg>
-            </div>
-            <p class="text-xs text-slate-600 mt-3 leading-relaxed">
-              <strong>Kunci Konsep:</strong> Mesofil palisade rapat & kaya kloroplas (fotosintesis utama). Pada berkas pengangkut daun, <strong>xilem berada di atas</strong> dan <strong>floem di bawah</strong>.
-            </p>
-          </div>
-
-          <!-- SVG 2: Perbandingan 3 Jenis Jaringan Otot -->
-          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800">Kisi-Kisi 19, 20, 21, 38, 39</span>
-                <span class="text-xs text-slate-400">Histologi Hewan</span>
-              </div>
-              <h4 class="font-bold text-slate-900 text-sm mb-3">Perbandingan 3 Jenis Jaringan Otot</h4>
-            </div>
-            <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
-              <svg viewBox="0 0 360 210" class="w-full h-auto">
-                <!-- 1. Otot Rangka / Lurik -->
-                <text x="12" y="20" font-size="10.5" font-weight="700" fill="#0f172a">A. Otot Rangka (Lurik) — Sadar</text>
-                <rect x="12" y="26" width="210" height="26" rx="4" fill="#fda4af" stroke="#e11d48" stroke-width="1.3" />
-                <!-- Garis Lurik -->
-                <g stroke="#be123c" stroke-width="1.5">
-                  <line x1="28" y1="26" x2="28" y2="52"/><line x1="44" y1="26" x2="44" y2="52"/>
-                  <line x1="60" y1="26" x2="60" y2="52"/><line x1="76" y1="26" x2="76" y2="52"/>
-                  <line x1="92" y1="26" x2="92" y2="52"/><line x1="108" y1="26" x2="108" y2="52"/>
-                  <line x1="124" y1="26" x2="124" y2="52"/><line x1="140" y1="26" x2="140" y2="52"/>
-                  <line x1="156" y1="26" x2="156" y2="52"/><line x1="172" y1="26" x2="172" y2="52"/>
-                  <line x1="188" y1="26" x2="188" y2="52"/><line x1="204" y1="26" x2="204" y2="52"/>
-                </g>
-                <!-- Inti banyak di tepi -->
-                <ellipse cx="40" cy="30" rx="6" ry="2.5" fill="#1e293b"/>
-                <ellipse cx="115" cy="48" rx="6" ry="2.5" fill="#1e293b"/>
-                <ellipse cx="185" cy="30" rx="6" ry="2.5" fill="#1e293b"/>
-                <text x="232" y="42" font-size="9.5" fill="#475569">Inti banyak di tepi</text>
-
-                <!-- 2. Otot Polos -->
-                <text x="12" y="76" font-size="10.5" font-weight="700" fill="#0f172a">B. Otot Polos — Tak Sadar (Peristaltik)</text>
-                <path d="M12 96 Q65 78 118 96 Q65 114 12 96 Z" fill="#fdba74" stroke="#ea580c" stroke-width="1.3"/>
-                <ellipse cx="65" cy="96" rx="7" ry="3.5" fill="#1e293b"/>
-                <path d="M115 96 Q168 78 221 96 Q168 114 115 96 Z" fill="#fdba74" stroke="#ea580c" stroke-width="1.3"/>
-                <ellipse cx="168" cy="96" rx="7" ry="3.5" fill="#1e293b"/>
-                <text x="232" y="99" font-size="9.5" fill="#475569">Gelendong, 1 inti tengah</text>
-
-                <!-- 3. Otot Jantung -->
-                <text x="12" y="132" font-size="10.5" font-weight="700" fill="#0f172a">C. Otot Jantung — Bercabang & Diskus</text>
-                <path d="M12 142 H110 L145 136 H220 V154 H145 L110 162 H220 V180 H105 L80 164 H12 Z" fill="#c4b5fd" stroke="#7c3aed" stroke-width="1.3"/>
-                <!-- Diskus Interkalaris -->
-                <line x1="95" y1="142" x2="95" y2="163" stroke="#312e81" stroke-width="3" />
-                <line x1="165" y1="136" x2="165" y2="154" stroke="#312e81" stroke-width="3" />
-                <ellipse cx="55" cy="153" rx="6" ry="3.5" fill="#1e293b"/>
-                <ellipse cx="145" cy="171" rx="6" ry="3.5" fill="#1e293b"/>
-                <text x="232" y="156" font-size="9.5" font-weight="700" fill="#5b21b6">Diskus Interkalaris</text>
-                <text x="232" y="170" font-size="9" fill="#475569">(garis gelap penghubung)</text>
-              </svg>
-            </div>
-            <p class="text-xs text-slate-600 mt-3 leading-relaxed">
-              <strong>Kunci Konsep:</strong> Otot jantung memiliki <strong>percabangan</strong>, inti di tengah, dan <strong>diskus interkalaris</strong> untuk mempercepat hantaran impuls kontraksi jantung.
-            </p>
-          </div>
-
-          <!-- SVG 3: Struktur Sel Saraf (Neuron) -->
-          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-800">Kisi-Kisi 24 & 40</span>
-                <span class="text-xs text-slate-400">Sistem Koordinasi</span>
-              </div>
-              <h4 class="font-bold text-slate-900 text-sm mb-3">Struktur Neuron & Arah Impuls Saraf</h4>
-            </div>
-            <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
-              <svg viewBox="0 0 360 210" class="w-full h-auto">
-                <!-- Dendrit -->
-                <g stroke="#0284c7" stroke-width="2" fill="none" stroke-linecap="round">
-                  <path d="M55 85 L30 65 M30 65 L18 58 M30 65 L25 76" />
-                  <path d="M50 100 L20 100 M20 100 L10 92 M20 100 L12 110" />
-                  <path d="M55 115 L30 135 M30 135 L18 142 M30 135 L26 123" />
-                  <path d="M70 72 L60 48 M60 48 L50 40 M60 48 L68 38" />
-                  <path d="M70 128 L60 152 M60 152 L50 160 M60 152 L68 162" />
-                </g>
-                <!-- Badan Sel (Soma) -->
-                <circle cx="75" cy="100" r="24" fill="#bae6fd" stroke="#0284c7" stroke-width="2" />
-                <!-- Nukleus -->
-                <circle cx="75" cy="100" r="8" fill="#0369a1" />
-                <!-- Akson (Neurit) -->
-                <line x1="99" y1="100" x2="295" y2="100" stroke="#0284c7" stroke-width="4" />
-                <!-- Selubung Mielin -->
-                <rect x="115" y="90" width="38" height="20" rx="8" fill="#fde68a" stroke="#d97706" stroke-width="1.5" />
-                <rect x="165" y="90" width="38" height="20" rx="8" fill="#fde68a" stroke="#d97706" stroke-width="1.5" />
-                <rect x="215" y="90" width="38" height="20" rx="8" fill="#fde68a" stroke="#d97706" stroke-width="1.5" />
-                <!-- Terminal Akson -->
-                <g stroke="#0284c7" stroke-width="2" fill="none" stroke-linecap="round">
-                  <path d="M295 100 L325 80 M325 80 L338 75 M325 80 L335 88" />
-                  <path d="M295 100 L330 100 M330 100 L342 96 M330 100 L342 105" />
-                  <path d="M295 100 L325 120 M325 120 L338 125 M325 120 L335 112" />
-                </g>
-                <!-- Panah Arah Impuls -->
-                <line x1="65" y1="185" x2="295" y2="185" stroke="#10b981" stroke-width="2.5" />
-                <polygon points="295,180 307,185 295,190" fill="#10b981" />
-                <text x="115" y="177" font-size="10" font-weight="700" fill="#047857">Arah Rangsang / Impuls Saraf</text>
-
-                <!-- Label -->
-                <g font-size="9.5" font-weight="600" fill="#334155">
-                  <text x="10" y="25">1. Dendrit</text>
-                  <text x="68" y="25">2. Badan Sel</text>
-                  <text x="145" y="75">3. Selubung Mielin</text>
-                  <text x="155" y="128">4. Nodus Ranvier</text>
-                  <text x="275" y="62">5. Ujung Akson</text>
-                </g>
-              </svg>
-            </div>
-            <p class="text-xs text-slate-600 mt-3 leading-relaxed">
-              <strong>Kunci Konsep:</strong> <strong>Dendrit</strong> menerima impuls menuju badan sel; <strong>badan sel</strong> memproses informasi; <strong>akson</strong> menghantarkan impuls menjauhi badan sel.
-            </p>
-          </div>
+        <div id="moduleCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <!-- Kartu 40 Kisi-Kisi dirender secara dinamis oleh JavaScript -->
         </div>
       </div>
 
-      <!-- Tabel Perbandingan Cepat -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <!-- Tabel 1: Xilem vs Floem -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="px-5 py-3.5 bg-emerald-50 border-b border-emerald-100 flex items-center justify-between">
-            <h4 class="font-bold text-emerald-900 text-sm">Perbandingan Jaringan Pengangkut (Kisi 4, 5, 27, 32, 33)</h4>
-            <span class="text-xs font-semibold text-emerald-700">Tumbuhan</span>
+      <!-- BAGIAN DIAGRAM ANATOMI & TABEL PERBANDINGAN (Disembunyikan sementara saat sedang mencari teks) -->
+      <div id="diagramsAndTablesWrapper" class="space-y-6 pt-2">
+        <!-- Visualisasi Diagram Anatomi SVG Edukatif & Interaktif -->
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <span>🔬</span>
+              <span>Diagram Anatomi & Struktur Jaringan Interaktif</span>
+            </h3>
+            <span class="text-xs text-emerald-700 font-semibold">💡 Ketuk bagian gambar untuk melihat penjelasan!</span>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left">
-              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
-                <tr>
-                  <th class="p-3 font-bold">Pembeda</th>
-                  <th class="p-3 font-bold text-red-700">Xilem (Pembuluh Kayu)</th>
-                  <th class="p-3 font-bold text-blue-700">Floem (Pembuluh Tapis)</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100">
-                <tr>
-                  <td class="p-3 font-semibold text-slate-700">Zat Diangkut</td>
-                  <td class="p-3">Air & garam mineral dari akar ke daun</td>
-                  <td class="p-3">Hasil fotosintesis (sukrosa) dari daun ke seluruh tubuh</td>
-                </tr>
-                <tr>
-                  <td class="p-3 font-semibold text-slate-700">Arah Aliran</td>
-                  <td class="p-3">Satu arah (ke atas / unidireksional)</td>
-                  <td class="p-3">Dua arah (ke atas & ke bawah / bidireksional)</td>
-                </tr>
-                <tr>
-                  <td class="p-3 font-semibold text-slate-700">Kondisi Sel</td>
-                  <td class="p-3">Sel mati, dinding tebal berlignin (kayu)</td>
-                  <td class="p-3">Sel hidup (pembuluh tapis tanpa inti + sel pengiring berinti)</td>
-                </tr>
-                <tr>
-                  <td class="p-3 font-semibold text-slate-700">Penyusun Utama</td>
-                  <td class="p-3">Trakeid, trakea (elemen pembuluh), serabut xilem</td>
-                  <td class="p-3">Unsur tapis, sel pengiring (companion cell), parenkim floem</td>
-                </tr>
-              </tbody>
-            </table>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <!-- SVG 1: Penampang Melintang Daun Dikotil -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Kisi 3, 11, 14, 15</span>
+                  <span class="text-xs text-slate-400">Anatomi Tumbuhan</span>
+                </div>
+                <h4 class="font-bold text-slate-900 text-sm mb-2.5">Penampang Melintang Daun Dikotil</h4>
+                <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                  <svg viewBox="0 0 360 210" class="w-full h-auto select-none">
+                    <!-- Kutikula Atas -->
+                    <g class="interactive-hotspot" onclick="inspectDiagram('leaf', 'Kutikula (Lapisan Lilin)', 'Lapisan zat lilin (kutin) hidrofobik di permukaan luar epidermis daun yang berfungsi mengurangi penguapan air (transpirasi) berlebih.')">
+                      <rect x="20" y="12" width="210" height="8" rx="3" fill="#f59e0b" />
+                      <text x="242" y="20" font-size="9.5" font-weight="700" fill="#b45309">1. Kutikula (klik)</text>
+                    </g>
+                    <!-- Epidermis Atas -->
+                    <g class="interactive-hotspot" onclick="inspectDiagram('leaf', 'Epidermis Atas', 'Selapis sel rapat tanpa ruang antarsel yang transparan agar cahaya matahari menembus ke mesofil palisade.')">
+                      <g fill="#a7f3d0" stroke="#059669" stroke-width="1.2">
+                        <rect x="20" y="20" width="35" height="18" /><rect x="55" y="20" width="35" height="18" />
+                        <rect x="90" y="20" width="35" height="18" /><rect x="125" y="20" width="35" height="18" />
+                        <rect x="160" y="20" width="35" height="18" /><rect x="195" y="20" width="35" height="18" />
+                      </g>
+                      <text x="242" y="36" font-size="9.5" font-weight="600" fill="#334155">2. Epidermis Atas</text>
+                    </g>
+                    <!-- Mesofil Palisade -->
+                    <g class="interactive-hotspot" onclick="inspectDiagram('leaf', 'Mesofil Palisade (Jaringan Tiang)', 'Sel silindris tegak, tersusun rapat, dan memiliki kepadatan kloroplas tertinggi sebagai tempat utama fotosintesis.')">
+                      <g fill="#10b981" stroke="#065f46" stroke-width="1.2">
+                        <rect x="24" y="40" width="20" height="52" rx="4" /><rect x="47" y="40" width="20" height="52" rx="4" />
+                        <rect x="70" y="40" width="20" height="52" rx="4" /><rect x="93" y="40" width="20" height="52" rx="4" />
+                        <rect x="165" y="40" width="20" height="52" rx="4" /><rect x="188" y="40" width="20" height="52" rx="4" />
+                        <rect x="211" y="40" width="17" height="52" rx="4" />
+                      </g>
+                      <g fill="#064e3b">
+                        <circle cx="34" cy="52" r="2.2"/><circle cx="34" cy="66" r="2.2"/><circle cx="34" cy="80" r="2.2"/>
+                        <circle cx="57" cy="52" r="2.2"/><circle cx="57" cy="66" r="2.2"/><circle cx="57" cy="80" r="2.2"/>
+                        <circle cx="80" cy="52" r="2.2"/><circle cx="80" cy="66" r="2.2"/><circle cx="80" cy="80" r="2.2"/>
+                        <circle cx="175" cy="52" r="2.2"/><circle cx="175" cy="66" r="2.2"/><circle cx="175" cy="80" r="2.2"/>
+                      </g>
+                      <text x="242" y="64" font-size="9.5" font-weight="700" fill="#047857">3. Palisade (klik)</text>
+                    </g>
+                    <!-- Berkas Pengangkut -->
+                    <circle cx="139" cy="95" r="24" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" />
+                    <g class="interactive-hotspot" onclick="inspectDiagram('leaf', 'Xilem Daun (Sisi Atas/Adaksial)', 'Pada daun dikotil, xilem berada di sisi atas berkas pengangkut untuk menyuplai air dan mineral dari akar ke sel-sel mesofil.')">
+                      <path d="M121 93 A18 18 0 0 1 157 93 Z" fill="#ef4444" />
+                      <text x="242" y="90" font-size="9.5" font-weight="700" fill="#dc2626">4. Xilem (atas)</text>
+                    </g>
+                    <g class="interactive-hotspot" onclick="inspectDiagram('leaf', 'Floem Daun (Sisi Bawah/Abaksial)', 'Pada daun dikotil, floem berada di sisi bawah berkas pengangkut untuk mengangkut hasil fotosintesis (sukrosa) keluar daun.')">
+                      <path d="M121 97 A18 18 0 0 0 157 97 Z" fill="#3b82f6" />
+                      <text x="242" y="106" font-size="9.5" font-weight="700" fill="#2563eb">5. Floem (bawah)</text>
+                    </g>
+                    <!-- Mesofil Spons -->
+                    <g class="interactive-hotspot" onclick="inspectDiagram('leaf', 'Mesofil Spons (Bunga Karang)', 'Bentuk sel tidak teratur dengan banyak ruang antarsel untuk menampung dan melancarkan difusi gas CO₂ serta O₂.')">
+                      <g fill="#6ee7b7" stroke="#059669" stroke-width="1.2">
+                        <circle cx="38" cy="112" r="12"/><circle cx="72" cy="118" r="13"/>
+                        <circle cx="52" cy="142" r="12"/><circle cx="95" cy="140" r="12"/>
+                        <circle cx="182" cy="114" r="12"/><circle cx="210" cy="126" r="13"/><circle cx="176" cy="144" r="12"/>
+                      </g>
+                      <text x="242" y="135" font-size="9.5" font-weight="600" fill="#334155">6. Mesofil Spons</text>
+                    </g>
+                    <!-- Epidermis Bawah + Stomata -->
+                    <g fill="#a7f3d0" stroke="#059669" stroke-width="1.2">
+                      <rect x="20" y="164" width="42" height="18" /><rect x="62" y="164" width="42" height="18" />
+                      <rect x="148" y="164" width="41" height="18" /><rect x="189" y="164" width="41" height="18" />
+                    </g>
+                    <g class="interactive-hotspot" onclick="inspectDiagram('leaf', 'Stomata & Sel Penjaga', 'Stomata membuka ketika ion K⁺ masuk ke sel penjaga → air masuk secara osmosis → tekanan turgor meningkat → sel penjaga melengkung.')">
+                      <ellipse cx="116" cy="173" rx="9" ry="6" fill="#047857" />
+                      <ellipse cx="136" cy="173" rx="9" ry="6" fill="#047857" />
+                      <line x1="126" y1="166" x2="126" y2="180" stroke="#ffffff" stroke-width="2" />
+                      <text x="242" y="176" font-size="9.5" font-weight="700" fill="#065f46">7. Stomata (klik)</text>
+                    </g>
+                  </svg>
+                </div>
+              </div>
+              <div id="diagramInfo-leaf" class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 text-xs text-slate-700 leading-relaxed">
+                <strong>Info Bagian:</strong> Ketuk label atau bagian struktur pada gambar daun di atas untuk melihat rincian fungsinya.
+              </div>
+            </div>
+
+            <!-- SVG 2: Perbandingan 3 Jenis Jaringan Otot -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800">Kisi 19, 20, 21, 38, 39</span>
+                  <span class="text-xs text-slate-400">Histologi Hewan</span>
+                </div>
+                <h4 class="font-bold text-slate-900 text-sm mb-2.5">Perbandingan 3 Jenis Jaringan Otot</h4>
+                <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                  <svg viewBox="0 0 360 210" class="w-full h-auto select-none">
+                    <!-- A. Otot Rangka -->
+                    <g class="interactive-hotspot" onclick="inspectDiagram('muscle', 'Otot Rangka (Otot Lurik)', 'Melekat pada tulang, silindris panjang tidak bercabang, memiliki garis gelap-terang (lurik), inti banyak di tepi sel, bekerja secara sadar (volunter).')">
+                      <text x="12" y="20" font-size="10.5" font-weight="700" fill="#be123c">A. Otot Rangka (Lurik) — Ketuk</text>
+                      <rect x="12" y="26" width="210" height="26" rx="4" fill="#fda4af" stroke="#e11d48" stroke-width="1.3" />
+                      <g stroke="#be123c" stroke-width="1.5">
+                        <line x1="28" y1="26" x2="28" y2="52"/><line x1="44" y1="26" x2="44" y2="52"/>
+                        <line x1="60" y1="26" x2="60" y2="52"/><line x1="76" y1="26" x2="76" y2="52"/>
+                        <line x1="92" y1="26" x2="92" y2="52"/><line x1="108" y1="26" x2="108" y2="52"/>
+                        <line x1="124" y1="26" x2="124" y2="52"/><line x1="140" y1="26" x2="140" y2="52"/>
+                        <line x1="156" y1="26" x2="156" y2="52"/><line x1="172" y1="26" x2="172" y2="52"/>
+                        <line x1="188" y1="26" x2="188" y2="52"/><line x1="204" y1="26" x2="204" y2="52"/>
+                      </g>
+                      <ellipse cx="40" cy="30" rx="6" ry="2.5" fill="#1e293b"/>
+                      <ellipse cx="115" cy="48" rx="6" ry="2.5" fill="#1e293b"/>
+                      <ellipse cx="185" cy="30" rx="6" ry="2.5" fill="#1e293b"/>
+                      <text x="232" y="42" font-size="9.5" fill="#475569">Inti banyak di tepi</text>
+                    </g>
+
+                    <!-- B. Otot Polos -->
+                    <g class="interactive-hotspot" onclick="inspectDiagram('muscle', 'Otot Polos (Saluran Pencernaan)', 'Berbentuk gelendong meruncing, tidak berlurik, inti satu di tengah, bekerja tak sadar (involunter), dan menghasilkan gerakan peristaltik.')">
+                      <text x="12" y="76" font-size="10.5" font-weight="700" fill="#c2410c">B. Otot Polos (Peristaltik) — Ketuk</text>
+                      <path d="M12 96 Q65 78 118 96 Q65 114 12 96 Z" fill="#fdba74" stroke="#ea580c" stroke-width="1.3"/>
+                      <ellipse cx="65" cy="96" rx="7" ry="3.5" fill="#1e293b"/>
+                      <path d="M115 96 Q168 78 221 96 Q168 114 115 96 Z" fill="#fdba74" stroke="#ea580c" stroke-width="1.3"/>
+                      <ellipse cx="168" cy="96" rx="7" ry="3.5" fill="#1e293b"/>
+                      <text x="232" y="99" font-size="9.5" fill="#475569">Gelendong, 1 inti</text>
+                    </g>
+
+                    <!-- C. Otot Jantung -->
+                    <g class="interactive-hotspot" onclick="inspectDiagram('muscle', 'Otot Jantung (Miokardium)', 'Silindris bercabang, berlurik, inti 1–2 di tengah, bekerja tak sadar ritmis, serta memiliki diskus interkalaris untuk mempercepat hantaran impuls kontraksi jantung.')">
+                      <text x="12" y="132" font-size="10.5" font-weight="700" fill="#6d28d9">C. Otot Jantung (Bercabang) — Ketuk</text>
+                      <path d="M12 142 H110 L145 136 H220 V154 H145 L110 162 H220 V180 H105 L80 164 H12 Z" fill="#c4b5fd" stroke="#7c3aed" stroke-width="1.3"/>
+                      <line x1="95" y1="142" x2="95" y2="163" stroke="#312e81" stroke-width="3" />
+                      <line x1="165" y1="136" x2="165" y2="154" stroke="#312e81" stroke-width="3" />
+                      <ellipse cx="55" cy="153" rx="6" ry="3.5" fill="#1e293b"/>
+                      <ellipse cx="145" cy="171" rx="6" ry="3.5" fill="#1e293b"/>
+                      <text x="232" y="156" font-size="9.5" font-weight="700" fill="#5b21b6">Diskus Interkalaris</text>
+                      <text x="232" y="170" font-size="9" fill="#475569">(penghubung sel)</text>
+                    </g>
+                  </svg>
+                </div>
+              </div>
+              <div id="diagramInfo-muscle" class="p-3 rounded-xl bg-teal-50/80 border border-teal-200 text-xs text-slate-700 leading-relaxed">
+                <strong>Info Jaringan Otot:</strong> Ketuk gambar Otot Rangka, Otot Polos, atau Otot Jantung di atas untuk membandingkan ciri-cirinya.
+              </div>
+            </div>
+
+            <!-- SVG 3: Struktur Sel Saraf (Neuron) -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-800">Kisi 24 & 40</span>
+                  <span class="text-xs text-slate-400">Jaringan Saraf</span>
+                </div>
+                <h4 class="font-bold text-slate-900 text-sm mb-2.5">Struktur Neuron & Arah Impuls Saraf</h4>
+                <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                  <svg viewBox="0 0 360 210" class="w-full h-auto select-none">
+                    <!-- Dendrit -->
+                    <g class="interactive-hotspot" onclick="inspectDiagram('neuron', '1. Dendrit', 'Serabut pendek bercabang yang berfungsi menerima impuls saraf dari reseptor atau neuron lain dan meneruskannya menuju badan sel.')">
+                      <g stroke="#0284c7" stroke-width="2.2" fill="none" stroke-linecap="round">
+                        <path d="M55 85 L30 65 M30 65 L18 58 M30 65 L25 76" />
+                        <path d="M50 100 L20 100 M20 100 L10 92 M20 100 L12 110" />
+                        <path d="M55 115 L30 135 M30 135 L18 142 M30 135 L26 123" />
+                        <path d="M70 72 L60 48 M60 48 L50 40 M60 48 L68 38" />
+                        <path d="M70 128 L60 152 M60 152 L50 160 M60 152 L68 162" />
+                      </g>
+                      <text x="10" y="25" font-size="9.5" font-weight="700" fill="#0369a1">1. Dendrit</text>
+                    </g>
+
+                    <!-- Badan Sel -->
+                    <g class="interactive-hotspot" onclick="inspectDiagram('neuron', '2. Badan Sel (Soma / Perikarion)', 'Mengandung nukleus dan organel sitoplasma untuk memproses informasi serta mengatur aktivitas metabolisme neuron.')">
+                      <circle cx="75" cy="100" r="24" fill="#bae6fd" stroke="#0284c7" stroke-width="2" />
+                      <circle cx="75" cy="100" r="8" fill="#0369a1" />
+                      <text x="68" y="25" font-size="9.5" font-weight="700" fill="#0369a1">2. Badan Sel</text>
+                    </g>
+
+                    <!-- Akson & Mielin -->
+                    <g class="interactive-hotspot" onclick="inspectDiagram('neuron', '3. Akson & Selubung Mielin', 'Akson (neurit) menghantarkan impuls listrik menjauhi badan sel. Selubung mielin mempercepat rambatan impuls melalui loncatan di nodus Ranvier.')">
+                      <line x1="99" y1="100" x2="295" y2="100" stroke="#0284c7" stroke-width="4" />
+                      <rect x="115" y="90" width="38" height="20" rx="8" fill="#fde68a" stroke="#d97706" stroke-width="1.5" />
+                      <rect x="165" y="90" width="38" height="20" rx="8" fill="#fde68a" stroke="#d97706" stroke-width="1.5" />
+                      <rect x="215" y="90" width="38" height="20" rx="8" fill="#fde68a" stroke="#d97706" stroke-width="1.5" />
+                      <text x="145" y="75" font-size="9.5" font-weight="700" fill="#b45309">3. Selubung Mielin</text>
+                      <text x="155" y="128" font-size="9.5" font-weight="600" fill="#334155">4. Nodus Ranvier</text>
+                    </g>
+
+                    <!-- Ujung Akson -->
+                    <g class="interactive-hotspot" onclick="inspectDiagram('neuron', '5. Terminal Akson (Sinapsis)', 'Ujung akson melepaskan neurotransmiter melintasi celah sinapsis untuk meneruskan sinyal ke neuron berikutnya atau otot/kelenjar.')">
+                      <g stroke="#0284c7" stroke-width="2" fill="none" stroke-linecap="round">
+                        <path d="M295 100 L325 80 M325 80 L338 75 M325 80 L335 88" />
+                        <path d="M295 100 L330 100 M330 100 L342 96 M330 100 L342 105" />
+                        <path d="M295 100 L325 120 M325 120 L338 125 M325 120 L335 112" />
+                      </g>
+                      <text x="275" y="62" font-size="9.5" font-weight="700" fill="#0369a1">5. Ujung Akson</text>
+                    </g>
+
+                    <!-- Panah Arah Impuls -->
+                    <line x1="65" y1="185" x2="295" y2="185" stroke="#10b981" stroke-width="2.5" />
+                    <polygon points="295,180 307,185 295,190" fill="#10b981" />
+                    <text x="115" y="177" font-size="10" font-weight="700" fill="#047857">Arah Impuls: Dendrit → Badan Sel → Akson</text>
+                  </svg>
+                </div>
+              </div>
+              <div id="diagramInfo-neuron" class="p-3 rounded-xl bg-cyan-50/80 border border-cyan-200 text-xs text-slate-700 leading-relaxed">
+                <strong>Info Neuron:</strong> Ketuk Dendrit, Badan Sel, Selubung Mielin, atau Ujung Akson pada gambar untuk rincian fungsinya.
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- Tabel 2: Kolenkim vs Sklerenkim & Tendon vs Ligamen -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="px-5 py-3.5 bg-teal-50 border-b border-teal-100 flex items-center justify-between">
-            <h4 class="font-bold text-teal-900 text-sm">Jaringan Penguat & Penghubung (Kisi 2, 6, 13, 22, 30)</h4>
-            <span class="text-xs font-semibold text-teal-700">Komparasi</span>
+        <!-- Tabel Perbandingan Cepat -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Tabel 1: Xilem vs Floem -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 sm:px-5 py-3.5 bg-emerald-50 border-b border-emerald-100 flex items-center justify-between">
+              <h4 class="font-bold text-emerald-900 text-xs sm:text-sm">Tabel Perbandingan: Xilem vs Floem (Kisi 4, 5, 27, 32, 33)</h4>
+              <span class="text-xs font-semibold text-emerald-700">Tumbuhan</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="p-3 font-bold">Pembeda</th>
+                    <th class="p-3 font-bold text-red-700">Xilem (Pembuluh Kayu)</th>
+                    <th class="p-3 font-bold text-blue-700">Floem (Pembuluh Tapis)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr>
+                    <td class="p-3 font-semibold text-slate-700">Zat Diangkut</td>
+                    <td class="p-3">Air & garam mineral dari akar ke daun</td>
+                    <td class="p-3">Hasil fotosintesis (sukrosa) ke seluruh tubuh</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-semibold text-slate-700">Arah Aliran</td>
+                    <td class="p-3">Satu arah (ke atas / unidireksional)</td>
+                    <td class="p-3">Dua arah (ke atas & ke bawah / bidireksional)</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-semibold text-slate-700">Kondisi Sel</td>
+                    <td class="p-3">Sel mati, dinding tebal berlignin (kayu)</td>
+                    <td class="p-3">Sel hidup (pembuluh tapis tanpa inti + sel pengiring)</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-semibold text-slate-700">Penyusun</td>
+                    <td class="p-3">Trakeid, trakea (elemen pembuluh), serabut</td>
+                    <td class="p-3">Unsur pembuluh tapis, sel pengiring, parenkim</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left">
-              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
-                <tr>
-                  <th class="p-3 font-bold">Aspek</th>
-                  <th class="p-3 font-bold text-emerald-700">Kolenkim</th>
-                  <th class="p-3 font-bold text-amber-700">Sklerenkim</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100">
-                <tr>
-                  <td class="p-3 font-semibold text-slate-700">Sifat & Sel</td>
-                  <td class="p-3">Lentur (elastis), tersusun atas <strong>sel hidup</strong></td>
-                  <td class="p-3">Kaku & keras, tersusun atas <strong>sel mati</strong></td>
-                </tr>
-                <tr>
-                  <td class="p-3 font-semibold text-slate-700">Dinding Sel</td>
-                  <td class="p-3">Penebalan selulosa & pektin tidak merata (di sudut)</td>
-                  <td class="p-3">Penebalan zat kayu (<strong>lignin</strong>) merata & sangat tebal</td>
-                </tr>
-                <tr>
-                  <td class="p-3 font-semibold text-slate-700">Lokasi</td>
-                  <td class="p-3">Organ tumbuhan muda & aktif tumbuh (tangkai daun)</td>
-                  <td class="p-3">Organ tumbuhan dewasa (batang tua, tempurung kelapa)</td>
-                </tr>
-                <tr class="bg-slate-50/80">
-                  <td class="p-3 font-bold text-slate-800">Tendon vs Ligamen</td>
-                  <td class="p-3"><strong>Tendon:</strong> menghubungkan <strong>Otot → Tulang</strong></td>
-                  <td class="p-3"><strong>Ligamen:</strong> menghubungkan <strong>Tulang → Tulang</strong> (sendi)</td>
-                </tr>
-              </tbody>
-            </table>
+
+          <!-- Tabel 2: Kolenkim vs Sklerenkim & Tendon vs Ligamen -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 sm:px-5 py-3.5 bg-teal-50 border-b border-teal-100 flex items-center justify-between">
+              <h4 class="font-bold text-teal-900 text-xs sm:text-sm">Tabel Perbandingan: Penguat & Penghubung (Kisi 2, 6, 13, 22, 30)</h4>
+              <span class="text-xs font-semibold text-teal-700">Komparasi</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="p-3 font-bold">Aspek</th>
+                    <th class="p-3 font-bold text-emerald-700">Kolenkim</th>
+                    <th class="p-3 font-bold text-amber-700">Sklerenkim</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr>
+                    <td class="p-3 font-semibold text-slate-700">Sifat & Sel</td>
+                    <td class="p-3">Lentur (elastis), <strong>sel hidup</strong></td>
+                    <td class="p-3">Kaku & keras, <strong>sel mati</strong></td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-semibold text-slate-700">Dinding Sel</td>
+                    <td class="p-3">Selulosa & pektin menebal tidak merata (di sudut)</td>
+                    <td class="p-3">Zat kayu (<strong>lignin</strong>) menebal merata</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-semibold text-slate-700">Lokasi</td>
+                    <td class="p-3">Organ tumbuhan muda & aktif tumbuh</td>
+                    <td class="p-3">Organ tumbuhan dewasa (batang tua, kulit biji)</td>
+                  </tr>
+                  <tr class="bg-slate-50/80">
+                    <td class="p-3 font-bold text-slate-800">Tendon vs Ligamen</td>
+                    <td class="p-3"><strong>Tendon:</strong> menghubungkan <strong>Otot → Tulang</strong></td>
+                    <td class="p-3"><strong>Ligamen:</strong> menghubungkan <strong>Tulang → Tulang</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
-      </div>
-
-      <!-- Daftar Kartu Materi Lengkap per Kisi-Kisi -->
-      <div id="moduleCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- Diisi secara dinamis oleh JavaScript dari array MODULE_TOPICS -->
       </div>
     </section>
 
@@ -629,13 +696,13 @@
          ======================================================= -->
     <section id="section-quiz" class="hidden fade-in">
       <!-- Container Aktif Ujian -->
-      <div id="quizActiveView" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div id="quizActiveView" class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
         <!-- Kolom Kiri (8 kolom): Area Soal -->
-        <div class="lg:col-span-8 space-y-5">
+        <div class="lg:col-span-8 space-y-4 sm:space-y-5">
           <!-- Bar Atas Ujian: Mode, Progress, Timer -->
           <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <span id="quizModeBadge" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
                   Mode Latihan
                 </span>
@@ -645,15 +712,15 @@
               </div>
 
               <div class="flex items-center gap-2">
-                <!-- Timer Box (Hanya tampil di Mode Simulasi Ulangan) -->
-                <div id="desktopTimerBox" class="hidden items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-bold text-sm">
-                  <span>⏱️ Sisa Waktu:</span>
-                  <span id="desktopTimerText" class="font-mono text-base">60:00</span>
+                <!-- Timer Box (Mode Simulasi Ulangan) -->
+                <div id="desktopTimerBox" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-bold text-xs sm:text-sm">
+                  <span>⏱️ Sisa:</span>
+                  <span id="desktopTimerText" class="font-mono text-sm sm:text-base">60:00</span>
                 </div>
 
                 <!-- Tombol Buka Navigasi Soal di Mobile -->
-                <button onclick="toggleMobileNavModal(true)" class="lg:hidden px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200">
-                  🔢 Daftar Soal (<span id="mobileAnsweredCount">0</span>/50)
+                <button type="button" onclick="toggleMobileNavModal(true)" class="lg:hidden min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200">
+                  🔢 Soal (<span id="mobileAnsweredCount">0</span>/50)
                 </button>
               </div>
             </div>
@@ -665,10 +732,10 @@
           </div>
 
           <!-- Kartu Soal Utama -->
-          <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-6">
+          <div class="bg-white rounded-3xl p-4 sm:p-7 border border-slate-200 shadow-sm space-y-5 sm:space-y-6">
             <!-- Metadata Soal: Kisi-Kisi & Tipe Soal -->
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
-              <div class="flex flex-wrap items-center gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
                 <span id="questionCategoryBadge" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
                   Jaringan Tumbuhan
                 </span>
@@ -683,53 +750,53 @@
 
             <!-- Teks Pertanyaan -->
             <div class="space-y-2">
-              <p id="questionPromptHint" class="hidden text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-lg inline-block">
-                ☑️ Pilih semua pernyataan yang benar (jawaban benar lebih dari satu).
+              <p id="questionPromptHint" class="hidden text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-lg inline-block">
+                ☑️ Pilih SEMUA pernyataan yang benar (jawaban benar lebih dari satu).
               </p>
-              <h3 id="questionText" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed">
+              <h3 id="questionText" class="text-sm sm:text-lg font-bold text-slate-900 leading-relaxed">
                 Memuat pertanyaan...
               </h3>
             </div>
 
             <!-- Wadah Opsi Jawaban -->
-            <div id="optionsContainer" class="space-y-3">
+            <div id="optionsContainer" class="space-y-2.5 sm:space-y-3">
               <!-- Opsi dirender dinamis oleh JavaScript -->
             </div>
 
             <!-- Tombol Cek Jawaban (Khusus Mode Latihan) -->
-            <div id="practiceCheckBar" class="hidden pt-2 flex flex-wrap items-center justify-between gap-3">
-              <button onclick="checkPracticeAnswer()" id="btnCheckAnswer" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition flex items-center gap-2">
+            <div id="practiceCheckBar" class="hidden pt-1 flex flex-wrap items-center justify-between gap-3">
+              <button type="button" onclick="checkPracticeAnswer()" id="btnCheckAnswer" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center gap-2">
                 <span>🔍 Cek Jawaban & Pembahasan</span>
               </button>
-              <span id="practiceStatusHint" class="text-xs text-slate-500">Pilih jawaban terlebih dahulu lalu klik Cek Jawaban.</span>
+              <span id="practiceStatusHint" class="text-xs text-slate-500">Pilih jawaban lalu klik Cek Jawaban.</span>
             </div>
 
             <!-- Kotak Pembahasan (Muncul di Mode Latihan setelah dicek) -->
-            <div id="explanationBox" class="hidden rounded-2xl p-5 border transition-all space-y-2">
+            <div id="explanationBox" class="hidden rounded-2xl p-4 sm:p-5 border transition-all space-y-2">
               <div class="flex items-center gap-2">
                 <span id="explanationIcon" class="text-xl">✅</span>
                 <h4 id="explanationTitle" class="font-extrabold text-sm sm:text-base">Jawaban Tepat!</h4>
               </div>
               <p id="explanationCorrectText" class="text-xs sm:text-sm font-semibold"></p>
-              <p id="explanationBody" class="text-xs sm:text-sm leading-relaxed text-slate-700 pt-1 border-t border-slate-200/60"></p>
+              <p id="explanationBody" class="text-xs sm:text-sm leading-relaxed text-slate-700 pt-1.5 border-t border-slate-200/60"></p>
             </div>
 
             <!-- Navigasi Bawah Soal: Sebelumnya, Ragu-ragu, Selanjutnya -->
-            <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-              <button onclick="prevQuestion()" id="btnPrevQuestion" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition disabled:opacity-40">
+            <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
+              <button type="button" onclick="prevQuestion()" id="btnPrevQuestion" class="min-h-[44px] px-3.5 sm:px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition disabled:opacity-40">
                 ← Sebelumnya
               </button>
 
-              <button onclick="toggleDoubt()" id="btnDoubt" class="px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+              <button type="button" onclick="toggleDoubt()" id="btnDoubt" class="min-h-[44px] px-3.5 sm:px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
                 <span id="doubtIcon">🚩</span>
-                <span id="doubtLabel">Tandai Ragu-ragu</span>
+                <span id="doubtLabel">Ragu-ragu</span>
               </button>
 
               <div class="flex items-center gap-2">
-                <button onclick="nextQuestion()" id="btnNextQuestion" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition">
+                <button type="button" onclick="nextQuestion()" id="btnNextQuestion" class="min-h-[44px] px-4 sm:px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition disabled:opacity-40">
                   Selanjutnya →
                 </button>
-                <button onclick="confirmFinishQuiz()" id="btnFinishEarly" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs sm:text-sm transition shadow-sm">
+                <button type="button" onclick="confirmFinishQuiz()" id="btnFinishEarly" class="min-h-[44px] px-3.5 sm:px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs sm:text-sm transition shadow-sm">
                   Selesai ✓
                 </button>
               </div>
@@ -745,7 +812,7 @@
                 <h4 class="font-extrabold text-slate-900 text-sm">Navigasi Nomor Soal</h4>
                 <p class="text-xs text-slate-500">Terjawab: <strong id="desktopAnsweredCount" class="text-emerald-600">0</strong> / 50 soal</p>
               </div>
-              <button onclick="confirmFinishQuiz()" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition">
+              <button type="button" onclick="confirmFinishQuiz()" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition">
                 Kumpulkan
               </button>
             </div>
@@ -781,9 +848,9 @@
       <!-- =====================================================
            HALAMAN HASIL EVALUASI AKHIR
            ===================================================== -->
-      <div id="quizResultView" class="hidden fade-in space-y-8">
+      <div id="quizResultView" class="hidden fade-in space-y-6 sm:space-y-8">
         <!-- Kartu Skor Utama -->
-        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+        <div class="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200 shadow-sm">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             <div class="lg:col-span-5 flex flex-col items-center justify-center text-center p-6 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-100">
               <span id="resultPredicateBadge" class="px-3.5 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold uppercase tracking-wider mb-3">
@@ -816,7 +883,7 @@
                 <p class="text-xs text-slate-500">Persentase ketepatan jawaban berdasarkan kategori kisi-kisi.</p>
               </div>
 
-              <div id="resultBarsContainer" class="space-y-4">
+              <div id="resultBarsContainer" class="space-y-3.5">
                 <!-- Grafik batang horizontal dirender oleh JS -->
               </div>
 
@@ -831,14 +898,14 @@
               </div>
 
               <!-- Tombol Aksi Hasil -->
-              <div class="flex flex-wrap gap-3 pt-1">
-                <button onclick="scrollToReview()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+              <div class="flex flex-wrap gap-2.5 pt-1">
+                <button type="button" onclick="scrollToReview()" class="min-h-[44px] px-4 sm:px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
                   📖 Review Pembahasan Semua Soal
                 </button>
-                <button onclick="restartQuizSameMode()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition">
+                <button type="button" onclick="restartQuizSameMode()" class="min-h-[44px] px-4 sm:px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition">
                   🔄 Ulangi Simulasi
                 </button>
-                <button onclick="switchTab('modul')" class="px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition">
+                <button type="button" onclick="switchTab('modul')" class="min-h-[44px] px-4 sm:px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition">
                   📚 Kembali ke Modul Belajar
                 </button>
               </div>
@@ -848,19 +915,19 @@
 
         <!-- Daftar Review Pembahasan Lengkap 50 Soal -->
         <div id="reviewSectionContainer" class="space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
             <div>
-              <h3 class="text-lg font-extrabold text-slate-900">Review Kunci Jawaban & Pembahasan (50 Soal)</h3>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Review Kunci Jawaban & Pembahasan (50 Soal)</h3>
               <p class="text-xs text-slate-500">Bandingkan jawabanmu dengan kunci jawaban dan pelajari pembahasannya.</p>
             </div>
             <div class="flex gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
-              <button onclick="filterReviewList('all')" id="revFilter-all" class="rev-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-sm">
+              <button type="button" onclick="filterReviewList('all')" id="revFilter-all" class="rev-filter-btn min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-sm">
                 Semua (50)
               </button>
-              <button onclick="filterReviewList('wrong')" id="revFilter-wrong" class="rev-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600">
-                Perlu Dipelajari (Salah)
+              <button type="button" onclick="filterReviewList('wrong')" id="revFilter-wrong" class="rev-filter-btn min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600">
+                Salah
               </button>
-              <button onclick="filterReviewList('correct')" id="revFilter-correct" class="rev-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600">
+              <button type="button" onclick="filterReviewList('correct')" id="revFilter-correct" class="rev-filter-btn min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600">
                 Benar
               </button>
             </div>
@@ -876,8 +943,43 @@
   </main>
 
   <!-- =========================================================
-       MODAL KONFIRMASI & NAVIGASI MOBILE (PENGGANTI ALERT/CONFIRM)
+       MODAL DETAIL KISI-KISI & MODAL KONFIRMASI / NAVIGASI MOBILE
        ========================================================= -->
+  <!-- Modal Detail Kisi-Kisi dari Modul Belajar -->
+  <div id="kisiDetailModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4 fade-in max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="modalKisiBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">Kisi No. 1</span>
+            <span id="modalKisiCategory" class="text-xs font-semibold text-slate-500">Jaringan Tumbuhan</span>
+          </div>
+          <h3 id="modalKisiTitle" class="text-lg font-extrabold text-slate-900 leading-snug">Judul Kisi</h3>
+        </div>
+        <button type="button" onclick="closeKisiModal()" aria-label="Tutup" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold shrink-0 flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <p id="modalKisiSummary" class="text-xs sm:text-sm text-slate-700 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 leading-relaxed"></p>
+        <div>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Poin Penting & Mekanisme:</h4>
+          <ul id="modalKisiPoints" class="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed"></ul>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
+        <button type="button" onclick="closeKisiModal()" class="min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-bold text-xs sm:text-sm hover:bg-slate-50">
+          Tutup
+        </button>
+        <button type="button" id="modalPracticeKisiBtn" class="min-h-[44px] flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
+          <span>⚡ Latihan Soal Kisi Ini</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Konfirmasi Selesai Ujian -->
   <div id="finishConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 fade-in">
@@ -889,10 +991,10 @@
         Pastikan semua jawaban sudah kamu periksa dengan teliti.
       </p>
       <div class="flex items-center justify-end gap-3 pt-2">
-        <button onclick="closeConfirmModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50 transition">
-          Batal, Periksa Lagi
+        <button type="button" onclick="closeConfirmModal()" class="min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50 transition">
+          Batal
         </button>
-        <button onclick="finishQuiz()" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-sm transition">
+        <button type="button" onclick="finishQuiz()" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-sm transition">
           Ya, Selesai & Nilai
         </button>
       </div>
@@ -900,18 +1002,18 @@
   </div>
 
   <!-- Modal Navigasi Nomor Soal (Mobile) -->
-  <div id="mobileNavModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+  <div id="mobileNavModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4 fade-in">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <h4 class="font-extrabold text-slate-900 text-base">Pilih Nomor Soal (1–50)</h4>
-        <button onclick="toggleMobileNavModal(false)" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+        <button type="button" onclick="toggleMobileNavModal(false)" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
       </div>
       <div id="mobileQuestionGrid" class="grid grid-cols-5 gap-2 max-h-72 overflow-y-auto p-1">
         <!-- Dirender JS -->
       </div>
       <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs text-slate-600">
         <span>🟢 Dijawab • 🟡 Ragu • ⚪ Kosong</span>
-        <button onclick="toggleMobileNavModal(false); confirmFinishQuiz();" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-bold">
+        <button type="button" onclick="toggleMobileNavModal(false); confirmFinishQuiz();" class="min-h-[40px] px-4 py-2 rounded-xl bg-teal-600 text-white font-bold">
           Selesai Ujian
         </button>
       </div>
@@ -919,7 +1021,7 @@
   </div>
 
   <!-- Toast Notifikasi Non-Intrusif -->
-  <div id="toastNotification" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2 fade-in">
+  <div id="toastNotification" class="hidden fixed bottom-5 right-4 left-4 sm:left-auto sm:right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2 fade-in">
     <span id="toastIcon">ℹ️</span>
     <span id="toastMessage">Pesan notifikasi</span>
   </div>
@@ -935,153 +1037,496 @@
   </footer>
 
   <!-- =========================================================
-       LOGIKA JAVASCRIPT LENGKAP (MODUL + 50 SOAL + EVALUASI)
+       LOGIKA JAVASCRIPT LENGKAP (40 KISI-KISI + 50 SOAL + EVALUASI)
        ========================================================= -->
   <script>
     /* =========================================================================
-       1. DATA MODUL BELAJAR LENGKAP (MENCAKUP SELURUH 40 KISI-KISI)
+       1. DATA LENGKAP 40 KISI-KISI MATERI (20 TUMBUHAN + 20 HEWAN)
+       Setiap kisi dipetakan langsung ke soal latihan terkait (targetQuestionIndex).
        ========================================================================= */
-    const MODULE_TOPICS = [
-      // --- BAGIAN A: JARINGAN TUMBUHAN ---
+    const KISI_MODULES = [
+      // --- KISI 1 - 15: JARINGAN TUMBUHAN ---
       {
-        id: 'mod-1',
+        num: 1,
         category: 'tumbuhan',
-        kisiRefs: 'Kisi-Kisi 1, 10, 26, 31, 35',
-        title: 'Jaringan Meristem (Apikal, Lateral, & Interkalar)',
-        subtitle: 'Jaringan embrional yang sel-selnya aktif membelah secara mitosis',
-        summary: 'Sel meristem berukuran kecil, berdinding tipis, sitoplasma padat, vakuola kecil/tidak ada, dan belum terdiferensiasi.',
+        title: 'Jaringan Meristem Apikal',
+        keywords: 'ujung tunas ujung akar pertumbuhan primer memanjang mitosis',
+        summary: 'Jaringan embrional yang terletak di ujung batang/tunas apikal dan ujung akar, berperan dalam pertumbuhan primer (pertambahan panjang).',
         points: [
-          '<strong>Meristem Apikal (Ujung):</strong> Terletak di ujung batang/tunas dan ujung akar. Berperan dalam <em>pertumbuhan primer</em> (pertambahan panjang/tinggi tumbuhan).',
-          '<strong>Meristem Lateral (Samping):</strong> Meliputi <em>kambium vaskular</em> (membentuk xilem sekunder ke dalam dan floem sekunder ke luar) dan <em>kambium gabus (felogen)</em>. Berperan dalam <em>pertumbuhan sekunder</em> (pembesaran diameter batang dikotil & Gymnospermae).',
-          '<strong>Meristem Interkalar (Antara):</strong> Terletak di pangkal ruas batang tumbuhan monokotil/rumput-rumputan (Poaceae). Menyebabkan pemanjangan ruas batang dan memungkinkan rumput tumbuh kembali dengan cepat setelah dipotong/dimakan herbivora.'
-        ]
+          'Sel-sel berukuran kecil, berdinding tipis, sitoplasma padat, nukleus besar, dan vakuola sangat kecil.',
+          'Aktif membelah secara mitosis untuk menambah tinggi batang dan kedalaman akar.'
+        ],
+        targetQuestionIndex: 0
       },
       {
-        id: 'mod-2',
+        num: 2,
         category: 'tumbuhan',
-        kisiRefs: 'Kisi-Kisi 3, 11, 12, 28',
-        title: 'Jaringan Epidermis & Derivatnya (Kutikula, Stomata, Rambut Akar)',
-        subtitle: 'Jaringan pelindung terluar yang tersusun rapat tanpa ruang antarsel',
-        summary: 'Epidermis berfungsi melindungi jaringan di bawahnya dari kekeringan, kerusakan mekanis, dan patogen, serta dapat bermodifikasi menjadi berbagai derivat.',
+        title: 'Jaringan Kolenkim (Fungsi pada Organ Muda)',
+        keywords: 'penguat lentur elastis organ muda tangkai daun',
+        summary: 'Jaringan penguat yang bersifat lentur (plastis) sehingga menyokong organ tumbuhan muda tanpa menghambat pemanjangannya.',
         points: [
-          '<strong>Lapisan Kutikula:</strong> Lapisan zat lilin (kutin) di permukaan epidermis daun/batang yang bersifat hidrofobik untuk menekan laju penguapan air (transpirasi) berlebih.',
-          '<strong>Stomata & Sel Penjaga:</strong> Celah pertukaran gas yang diapit sepasang <em>sel penjaga (guard cells)</em> berkloroplas. Saat ion K⁺ dipompa masuk ke sel penjaga, potensial air turun sehingga air masuk secara osmosis → <strong>tekanan turgor meningkat</strong> → stomata membuka. Saat ion K⁺ keluar, air keluar → sel penjaga lembek (flaksid) → stomata menutup.',
-          '<strong>Rambut Akar (Trikoma Akar):</strong> Penjuluran sel epidermis akar yang tidak berkutikula untuk memperluas bidang permukaan penyerapan air dan garam mineral dari tanah.'
-        ]
+          'Banyak ditemukan di bawah epidermis tangkai daun, tulang daun, dan batang herba muda.',
+          'Mampu melengkung saat tertiup angin tanpa mudah patah.'
+        ],
+        targetQuestionIndex: 1
       },
       {
-        id: 'mod-3',
+        num: 3,
         category: 'tumbuhan',
-        kisiRefs: 'Kisi-Kisi 7, 8, 9, 28, 34',
-        title: 'Jaringan Parenkim (Jaringan Dasar)',
-        subtitle: 'Jaringan penyusun sebagian besar organ tumbuhan dengan sel tetap hidup saat dewasa',
-        summary: 'Sel parenkim berdinding tipis, memiliki vakuola besar, banyak ruang antarsel, dan bersifat meristematik kembali saat dewasa sehingga berperan penting dalam regenerasi/penyembuhan luka.',
+        title: 'Jaringan Epidermis & Lapisan Kutikula',
+        keywords: 'kutikula lilin kutin hidrofobik mencegah transpirasi penguapan air',
+        summary: 'Lapisan kutikula adalah selaput zat lilin (kutin) di permukaan luar epidermis daun/batang untuk mengurangi kehilangan air akibat transpirasi.',
         points: [
-          '<strong>Parenkim Asimilasi (Klorenkim):</strong> Mengandung banyak kloroplas untuk fotosintesis (misal: mesofil palisade & spons pada daun).',
-          '<strong>Parenkim Penimbun:</strong> Menyimpan cadangan makanan seperti amilum, protein, atau lemak pada akar (singkong, wortel), umbi batang (kentang), dan biji.',
-          '<strong>Parenkim Penyimpan Air:</strong> Memiliki vakuola besar berlendir untuk menyimpan cadangan air pada tumbuhan xerofit/sukulen (misal: kaktus, lidah buaya).',
-          '<strong>Aerenkim (Parenkim Udara):</strong> Memiliki ruang antarsel yang sangat besar untuk menyimpan dan menyalurkan oksigen serta membantu daya apung pada tumbuhan hidrofit/lingkungan rawa miskin oksigen (misal: teratai, eceng gondok).'
-        ]
+          'Bersifat hidrofobik (kedap air) sehingga menghambat penguapan air dari sel-sel epidermis ke udara.',
+          'Sangat tebal pada tumbuhan yang hidup di lingkungan kering (xerofit).'
+        ],
+        targetQuestionIndex: 2
       },
       {
-        id: 'mod-4',
+        num: 4,
         category: 'tumbuhan',
-        kisiRefs: 'Kisi-Kisi 2, 6, 13, 28',
-        title: 'Jaringan Penyokong / Penguat (Kolenkim & Sklerenkim)',
-        subtitle: 'Memperkokoh tubuh tumbuhan agar mampu berdiri tegak',
-        summary: 'Tumbuhan memiliki dua jenis jaringan mekanik yang dibedakan berdasarkan kondisi hidup sel dan komposisi dinding selnya.',
+        title: 'Jaringan Xilem (Pembuluh Kayu)',
+        keywords: 'xilem angkut air mineral akar ke daun trakea trakeid',
+        summary: 'Jaringan pengangkut yang menyalurkan air dan garam mineral terlarut dari akar menuju batang dan daun secara satu arah (ke atas).',
         points: [
-          '<strong>Jaringan Kolenkim:</strong> Tersusun atas <strong>sel-sel hidup</strong> dengan penebalan dinding selulosa dan pektin yang tidak merata (umumnya di sudut sel). Bersifat <strong>lentur/plastis</strong> sehingga menyokong organ tumbuhan muda yang masih aktif tumbuh tanpa menghambat pemanjangan.',
-          '<strong>Jaringan Sklerenkim:</strong> Tersusun atas <strong>sel-sel mati</strong> dengan dinding sekunder sangat tebal, merata, dan mengandung <strong>lignin (zat kayu)</strong> yang kaku/keras. Berfungsi menyokong organ tumbuhan dewasa yang telah berhenti memanjang. Terdiri atas <em>serabut sklerenkim (serat)</em> dan <em>sklereid (sel batu, misal pada tempurung kelapa & kulit biji)</em>.'
-        ]
+          'Komponen utama pengangkut air berupa trakeid dan elemen pembuluh (trakea) yang berupa sel mati memanjang.',
+          'Dinding sel mengalami penebalan zat kayu (lignin) agar pembuluh tidak kolaps saat terjadi tarikan transpirasi.'
+        ],
+        targetQuestionIndex: 3
       },
       {
-        id: 'mod-5',
+        num: 5,
         category: 'tumbuhan',
-        kisiRefs: 'Kisi-Kisi 14, 15',
-        title: 'Anatomi Daun Dikotil (Mesofil Palisade & Berkas Pengangkut)',
-        subtitle: 'Organ utama tempat berlangsungnya fotosintesis dan transpirasi',
-        summary: 'Struktur anatomi daun dikotil teradaptasi maksimal untuk menangkap cahaya matahari, pertukaran gas, dan distribusi hasil fotosintesis.',
+        title: 'Jaringan Floem (Pembuluh Tapis)',
+        keywords: 'floem angkut hasil fotosintesis sukrosa sel pengiring dua arah',
+        summary: 'Jaringan pengangkut yang mendistribusikan hasil fotosintesis (terutama sukrosa) dari daun ke seluruh bagian tumbuhan.',
         points: [
-          '<strong>Mesofil Palisade (Jaringan Tiang):</strong> Tersusun dari sel-sel berbentuk silindris tegak, rapat, dan mengandung <strong>kloroplas paling banyak</strong> sehingga menjadi tempat utama berlangsungnya fotosintesis.',
-          '<strong>Mesofil Spons (Bunga Karang):</strong> Sel-sel berbentuk tidak teratur dengan ruang antarsel luas untuk menampung dan melancarkan difusi gas CO₂ dan O₂.',
-          '<strong>Susunan Berkas Pengangkut pada Daun Dikotil:</strong> Bertipe kolateral tertutup (pada tulang daun kecil) di mana <strong>xilem terletak di sisi atas (adaksial)</strong> untuk menyuplai air ke mesofil, sedangkan <strong>floem terletak di sisi bawah (abaksial)</strong> untuk mengangkut sukrosa hasil fotosintesis keluar dari daun.'
-        ]
+          'Tersusun atas sel-sel hidup berupa unsur pembuluh tapis (berlubang pada lempeng tapis) dan sel pengiring (companion cell) yang berinti.',
+          'Aliran zat pada floem bersifat dua arah (bidireksional: ke atas menuju pucuk/bunga dan ke bawah menuju akar).'
+        ],
+        targetQuestionIndex: 4
       },
       {
-        id: 'mod-6',
+        num: 6,
         category: 'tumbuhan',
-        kisiRefs: 'Kisi-Kisi 4, 5, 27, 32, 33',
-        title: 'Jaringan Pengangkut (Xilem & Floem)',
-        subtitle: 'Sistem transportasi air, mineral, dan hasil fotosintesis pada tumbuhan vaskular',
-        summary: 'Jaringan vaskular terdiri atas xilem dan floem yang bekerja sama mendistribusikan zat ke seluruh organ tumbuhan.',
+        title: 'Jaringan Sklerenkim',
+        keywords: 'sklerenkim penguat keras kaku dinding tebal lignin sel mati dewasa serabut sklereid',
+        summary: 'Jaringan penguat pada organ tumbuhan dewasa yang tersusun atas sel-sel mati dengan dinding sekunder sangat tebal dan berlignin.',
         points: [
-          '<strong>Xilem (Pembuluh Kayu):</strong> Mengangkut air dan garam mineral dari akar menuju daun secara satu arah (ke atas). Tersusun atas sel-sel mati berbentuk tabung memanjang (<strong>trakeid</strong> dan <strong>trakea</strong>) dengan dinding sel tebal berlignin yang sekaligus memberi kekuatan mekanis pada batang.',
-          '<strong>Floem (Pembuluh Tapis):</strong> Mengangkut hasil fotosintesis (terutama sukrosa) dari daun (<em>source</em>) ke seluruh bagian tumbuhan (<em>sink</em>) secara dua arah (ke atas dan ke bawah). Tersusun atas sel-sel hidup berupa <strong>unsur/pembuluh tapis</strong> (berlubang pada sekatnya, tanpa nukleus saat dewasa) yang metabolisme-nya dikendalikan oleh <strong>sel pengiring (companion cell)</strong>.'
-        ]
+          'Terdiri atas dua bentuk utama: serabut sklerenkim (serat memanjang) dan sklereid (sel batu, misal pada tempurung kelapa & kulit biji).',
+          'Memberikan sokongan mekanis yang kaku dan keras pada batang dewasa.'
+        ],
+        targetQuestionIndex: 5
+      },
+      {
+        num: 7,
+        category: 'tumbuhan',
+        title: 'Jaringan Parenkim Penyimpan Air',
+        keywords: 'parenkim air cadangan air vakuola besar berlendir kaktus lidah buaya sukulen',
+        summary: 'Modifikasi jaringan dasar (parenkim) yang berfungsi menyimpan cadangan air pada tumbuhan sukulen/xerofit.',
+        points: [
+          'Memiliki dinding sel tipis dengan vakuola berukuran sangat besar berisi cairan berlendir pengikat air.',
+          'Dijumpai pada batang kaktus dan daun lidah buaya (Aloe vera).'
+        ],
+        targetQuestionIndex: 6
+      },
+      {
+        num: 8,
+        category: 'tumbuhan',
+        title: 'Jaringan Parenkim Penimbun (Cadangan Makanan)',
+        keywords: 'parenkim penimbun cadangan makanan amilum umbi akar singkong wortel',
+        summary: 'Jaringan dasar pada korteks akar, umbi, dan biji yang berfungsi menyimpan cadangan makanan seperti amilum, protein, dan lemak.',
+        points: [
+          'Contohnya pada umbi akar singkong (Manihot esculenta) dan wortel (Daucus carota).',
+          'Sel-selnya tetap hidup dengan banyak amiloplas.'
+        ],
+        targetQuestionIndex: 7
+      },
+      {
+        num: 9,
+        category: 'tumbuhan',
+        title: 'Jaringan Aerenkim (Parenkim Udara)',
+        keywords: 'aerenkim ruang antarsel besar miskin oksigen rawa teratai eceng gondok hidrofit',
+        summary: 'Jaringan parenkim dengan ruang-ruang antarsel yang sangat besar pada tumbuhan yang hidup di lingkungan perairan/rawa miskin oksigen.',
+        points: [
+          'Menyimpan dan menyalurkan oksigen dari daun menuju akar yang terendam lumpur anoksik.',
+          'Sekaligus memberikan daya apung pada tumbuhan air seperti teratai dan eceng gondok.'
+        ],
+        targetQuestionIndex: 8
+      },
+      {
+        num: 10,
+        category: 'tumbuhan',
+        title: 'Meristem Lateral (Kambium Vaskular)',
+        keywords: 'meristem lateral kambium vaskular pertumbuhan sekunder penebalan diameter batang lingkaran tahun',
+        summary: 'Jaringan meristem di sisi batang/akar tumbuhan dikotil yang berperan dalam pertumbuhan sekunder (pembesaran diameter batang).',
+        points: [
+          'Kambium vaskular membelah ke arah dalam membentuk xilem sekunder (kayu) dan ke arah luar membentuk floem sekunder.',
+          'Perbedaan aktivitas pembelahan musim hujan dan kemarau membentuk lingkaran tahun pada batang.'
+        ],
+        targetQuestionIndex: 9
+      },
+      {
+        num: 11,
+        category: 'tumbuhan',
+        title: 'Stomata dan Mekanisme Sel Penjaga',
+        keywords: 'stomata sel penjaga guard cell tekanan turgor ion kalium osmosis membuka menutup',
+        summary: 'Celah pertukaran gas pada epidermis daun yang membuka dan menutup berdasarkan perubahan tekanan turgor sepasang sel penjaga.',
+        points: [
+          'Membuka: cahaya memicu pompa ion K⁺ masuk ke sel penjaga → potensial air turun → air masuk secara osmosis → tekanan turgor naik → sel melengkung membuka stoma.',
+          'Menutup: ion K⁺ keluar dari sel penjaga → air keluar secara osmosis → tekanan turgor turun (sel lembek/flaksid).'
+        ],
+        targetQuestionIndex: 10
+      },
+      {
+        num: 12,
+        category: 'tumbuhan',
+        title: 'Jaringan Epidermis & Rambut Akar',
+        keywords: 'rambut akar epidermis memperluas bidang penyerapan air mineral tanpa kutikula',
+        summary: 'Rambut akar adalah penjuluran sel-sel epidermis akar yang berfungsi memperluas bidang permukaan penyerapan air dan garam mineral.',
+        points: [
+          'Tidak dilapisi kutikula agar air dan ion mineral dari tanah dapat meresap secara efisien.',
+          'Terdapat pada zona diferensiasi/pendewasaan akar muda.'
+        ],
+        targetQuestionIndex: 11
+      },
+      {
+        num: 13,
+        category: 'tumbuhan',
+        title: 'Karakteristik Sel Hidup pada Jaringan Kolenkim',
+        keywords: 'kolenkim sel hidup penebalan dinding selulosa pektin tidak merata sudut sel',
+        summary: 'Kolenkim tersusun atas sel-sel yang tetap hidup saat dewasa dengan penebalan dinding primer (selulosa dan pektin) yang tidak merata.',
+        points: [
+          'Penebalan umumnya terjadi pada sudut-sudut dinding sel (kolenkim sudut/angular).',
+          'Karena selnya hidup dan dindingnya tidak berlignin, kolenkim dapat ikut memanjang seiring pertumbuhan organ.'
+        ],
+        targetQuestionIndex: 12
+      },
+      {
+        num: 14,
+        category: 'tumbuhan',
+        title: 'Jaringan Mesofil Daun (Palisade / Jaringan Tiang)',
+        keywords: 'mesofil palisade jaringan tiang banyak kloroplas tempat utama fotosintesis',
+        summary: 'Jaringan di bawah epidermis atas daun yang tersusun atas sel silindris rapat dengan kloroplas terbanyak sebagai tempat utama fotosintesis.',
+        points: [
+          'Susunan sel yang tegak dan rapat memaksimalkan penangkapan energi cahaya matahari.',
+          'Bekerja sama dengan mesofil spons di bawahnya yang berfungsi menampung difusi gas CO₂ dan O₂.'
+        ],
+        targetQuestionIndex: 13
+      },
+      {
+        num: 15,
+        category: 'tumbuhan',
+        title: 'Berkas Pengangkut pada Daun Dikotil',
+        keywords: 'berkas pengangkut daun dikotil tulang daun xilem atas floem bawah',
+        summary: 'Pada tulang daun dikotil, xilem terletak di sisi atas (adaksial) sedangkan floem terletak di sisi bawah (abaksial).',
+        points: [
+          'Xilem di bagian atas menyuplai air dan mineral langsung ke sel-sel mesofil daun.',
+          'Floem di bagian bawah mengangkut hasil fotosintesis keluar dari daun menuju batang dan akar.'
+        ],
+        targetQuestionIndex: 14
       },
 
-      // --- BAGIAN B: JARINGAN HEWAN ---
+      // --- KISI 16 - 25: JARINGAN HEWAN ---
       {
-        id: 'mod-7',
+        num: 16,
         category: 'hewan',
-        kisiRefs: 'Kisi-Kisi 16, 17, 29, 36, 37',
-        title: 'Jaringan Epitel (Pipih Selapis & Silindris Bermikrovili)',
-        subtitle: 'Jaringan pelapis permukaan tubuh, rongga organ, dan kelenjar',
-        summary: 'Jaringan epitel memiliki sel-sel yang tersusun sangat rapat dengan <strong>sedikit sekali matriks ekstraseluler</strong>, bersifat avaskular (tanpa pembuluh darah langsung), dan melekat pada membran basal.',
+        title: 'Jaringan Epitel Pipih Selapis (Alveolus)',
+        keywords: 'epitel pipih selapis difusi gas oksigen karbon dioksida alveolus paru-paru',
+        summary: 'Terdiri atas satu lapis sel yang sangat tipis dan gepeng sehingga sangat ideal untuk mempercepat proses difusi gas pada alveolus paru-paru.',
         points: [
-          '<strong>Epitel Pipih Selapis:</strong> Terdiri atas satu lapis sel yang sangat tipis dan gepeng. Struktur tipis ini memperpendek jarak tempuh molekul sehingga sangat ideal untuk <strong>difusi gas O₂ dan CO₂ pada alveolus paru-paru</strong> serta filtrasi pada kapsul Bowman ginjal.',
-          '<strong>Epitel Silindris Selapis Bermikrovili:</strong> Tersusun atas sel-sel tinggi berbentuk kolom yang permukaan apikalnya memiliki lipatan halus (<em>mikrovili</em>). Ditemukan pada dinding <strong>usus halus</strong> untuk memperluas bidang permukaan penyerapan sari-sari makanan secara optimal.'
-        ]
+          'Jarak difusi yang sangat pendek mempermudah pertukaran O₂ dan CO₂ antara udara alveolus dengan kapiler darah.',
+          'Juga ditemukan pada endotelium pembuluh darah dan kapsula Bowman ginjal.'
+        ],
+        targetQuestionIndex: 15
       },
       {
-        id: 'mod-8',
+        num: 17,
         category: 'hewan',
-        kisiRefs: 'Kisi-Kisi 18, 22, 23, 25, 29, 30',
-        title: 'Jaringan Ikat (Darah, Adiposa, Tendon, Ligamen, Kartilago, Tulang)',
-        subtitle: 'Jaringan dengan ciri khas memiliki matriks ekstraseluler yang melimpah',
-        summary: 'Berbeda dengan epitel, sel-sel jaringan ikat tersebar di dalam matriks ekstraseluler yang terdiri atas substansi dasar (cair, gel, atau padat) dan serabut protein (kolagen, elastin, retikuler).',
+        title: 'Jaringan Epitel Silindris Bermikrovili (Usus Halus)',
+        keywords: 'epitel silindris selapis mikrovili penyerapan sari makanan usus halus absorpsi',
+        summary: 'Epitel silindris selapis pada dinding usus halus yang permukaan apikalnya memiliki tonjolan halus (mikrovili) untuk memperluas bidang penyerapan nutrisi.',
         points: [
-          '<strong>Jaringan Darah:</strong> Digolongkan sebagai jaringan ikat khusus karena tersusun atas sel-sel darah (eritrosit, leukosit, trombosit) yang berada dalam <strong>matriks ekstraseluler cair berupa plasma darah</strong>.',
-          '<strong>Jaringan Adiposa (Lemak):</strong> Tersusun atas sel adiposit penyimpan trigliserida. Berfungsi sebagai cadangan energi, bantalan pelindung organ dalam, dan <strong>isolator termal penjaga suhu tubuh</strong>.',
-          '<strong>Jaringan Ikat Padat Teratur (Tendon & Ligamen):</strong> Kaya serabut kolagen sejajar. <strong>Tendon</strong> menghubungkan <em>otot dengan tulang</em>; <strong>Ligamen</strong> menghubungkan <em>tulang dengan tulang</em> pada persendian.',
-          '<strong>Tulang Rawan (Kartilago) & Tulang Keras (Osteon):</strong> Kartilago hialin melapisi ujung tulang di persendian untuk meredam benturan dan <strong>mengurangi gesekan</strong>. Tulang keras memiliki matriks bermineral kalsium fosfat & karbonat sehingga kaku untuk menopang tubuh.'
-        ]
+          'Mikrovili membentuk struktur brush border yang meningkatkan luas permukaan absorpsi hingga ratusan kali lipat.',
+          'Dilengkapi sel goblet yang mensekresikan mukus pelindung mukosa usus.'
+        ],
+        targetQuestionIndex: 16
       },
       {
-        id: 'mod-9',
+        num: 18,
         category: 'hewan',
-        kisiRefs: 'Kisi-Kisi 19, 20, 21, 29, 38, 39',
-        title: 'Jaringan Otot (Otot Rangka, Otot Polos, & Otot Jantung)',
-        subtitle: 'Alat gerak aktif yang mampu berkontraksi melalui protein aktin dan miosin',
-        summary: 'Ketiga jenis jaringan otot memiliki struktur, letak, dan mekanisme kontrol saraf yang berbeda sesuai fungsinya.',
+        title: 'Jaringan Ikat Khusus: Darah',
+        keywords: 'darah jaringan ikat matriks ekstraseluler cair plasma darah eritrosit leukosit',
+        summary: 'Darah digolongkan sebagai jaringan ikat karena tersusun atas sel-sel darah yang tersebar di dalam matriks ekstraseluler cair berupa plasma darah.',
         points: [
-          '<strong>Otot Rangka (Otot Lurik):</strong> Melekat pada tulang rangka, berbentuk silindris panjang tidak bercabang, memiliki garis gelap-terang (lurik), <strong>berinti banyak di tepi sel</strong>, serta bekerja secara <strong>sadar (volunter)</strong>.',
-          '<strong>Otot Polos:</strong> Berbentuk gelendong (meruncing di kedua ujung), tidak berlurik, berinti satu di tengah, bekerja secara <strong>tak sadar (involunter)</strong>, lambat, dan tahan lelah. Menghasilkan <strong>gerakan peristaltik</strong> pada dinding saluran pencernaan.',
-          '<strong>Otot Jantung (Miokardium):</strong> Hanya terdapat di dinding jantung, berbentuk <strong>silindris bercabang</strong>, berlurik, berinti 1–2 di tengah, bekerja tak sadar secara ritmis, dan memiliki sambungan khusus bernama <strong>diskus interkalaris</strong> untuk menyinkronkan kontraksi antar-sel jantung.'
-        ]
+          'Komponen seluler: eritrosit (pengangkut O₂), leukosit (imunitas), dan trombosit (pembekuan darah).',
+          'Plasma darah mengandung air, ion, serta protein terlarut (albumin, globulin, fibrinogen).'
+        ],
+        targetQuestionIndex: 17
       },
       {
-        id: 'mod-10',
+        num: 19,
         category: 'hewan',
-        kisiRefs: 'Kisi-Kisi 24, 29, 40',
-        title: 'Jaringan Saraf (Neuron & Sel Glia)',
-        subtitle: 'Jaringan penerima rangsang, pengolah informasi, dan penghantar impuls listrik',
-        summary: 'Unit struktural dan fungsional utama jaringan saraf adalah <strong>neuron (sel saraf)</strong> yang dibantu oleh sel neuroglia.',
+        title: 'Jaringan Otot Rangka / Otot Lurik',
+        keywords: 'otot rangka lurik sadar volunter menggerakkan tulang inti banyak di tepi',
+        summary: 'Jaringan otot yang melekat pada rangka tubuh, memiliki garis gelap-terang (lurik), berinti banyak di tepi sel, dan bekerja secara sadar (volunter).',
         points: [
-          '<strong>Dendrit:</strong> Serabut pendek bercabang yang berfungsi <strong>menerima rangsang/impuls</strong> dari reseptor atau neuron lain dan meneruskannya ke badan sel.',
-          '<strong>Badan Sel (Perikarion):</strong> Mengandung inti sel dan organel sitoplasma untuk <strong>memproses informasi</strong> serta mengatur metabolisme neuron.',
-          '<strong>Akson (Neurit):</strong> Serabut panjang tunggal yang berfungsi <strong>menghantarkan impuls menjauhi badan sel</strong> menuju neuron berikutnya atau efektor (otot/kelenjar). Dilapisi selubung mielin dan nodus Ranvier untuk mempercepat konduksi impuls.'
-        ]
+          'Sel berbentuk silindris panjang tidak bercabang.',
+          'Kontraksinya cepat dan kuat namun mudah mengalami kelelahan.'
+        ],
+        targetQuestionIndex: 18
+      },
+      {
+        num: 20,
+        category: 'hewan',
+        title: 'Jaringan Otot Polos (Gerakan Peristaltik)',
+        keywords: 'otot polos gerak peristaltik saluran pencernaan tak sadar involunter gelendong',
+        summary: 'Jaringan otot berbentuk gelendong berinti satu di tengah yang bekerja secara tak sadar (involunter) menghasilkan gerakan peristaltik saluran pencernaan.',
+        points: [
+          'Tidak memiliki garis lurik melintang.',
+          'Kontraksinya lambat, berirama, dan sangat tahan terhadap kelelahan.'
+        ],
+        targetQuestionIndex: 19
+      },
+      {
+        num: 21,
+        category: 'hewan',
+        title: 'Jaringan Otot Jantung (Miokardium)',
+        keywords: 'otot jantung bercabang diskus interkalaris keping interkalar inti di tengah tak sadar',
+        summary: 'Jaringan otot khusus penyusun dinding jantung yang berbentuk silindris bercabang, berlurik, berinti 1–2 di tengah, serta memiliki diskus interkalaris.',
+        points: [
+          'Diskus interkalaris merupakan sambungan khusus antar-sel (mengandung gap junction) agar impuls listrik menyebar cepat dan kontraksi jantung serempak.',
+          'Bekerja secara tak sadar (involunter) secara ritmis sepanjang hidup.'
+        ],
+        targetQuestionIndex: 20
+      },
+      {
+        num: 22,
+        category: 'hewan',
+        title: 'Jaringan Ikat Padat Teratur: Tendon',
+        keywords: 'tendon jaringan ikat padat menghubungkan otot dengan tulang kolagen sejajar',
+        summary: 'Pita jaringan ikat padat teratur yang kaya serabut kolagen sejajar, berfungsi menghubungkan otot dengan tulang.',
+        points: [
+          'Meneruskan gaya tarik hasil kontraksi otot rangka agar tulang dapat bergerak.',
+          'Berbeda dengan ligamen yang menghubungkan tulang dengan tulang.'
+        ],
+        targetQuestionIndex: 21
+      },
+      {
+        num: 23,
+        category: 'hewan',
+        title: 'Jaringan Adiposa (Jaringan Lemak)',
+        keywords: 'adiposa jaringan lemak menjaga suhu tubuh isolator termal cadangan energi',
+        summary: 'Jaringan ikat khusus yang tersusun atas sel-sel adiposit penyimpan lemak, berfungsi menjaga suhu tubuh dan menyimpan cadangan energi.',
+        points: [
+          'Lemak merupakan penghantar panas yang buruk (isolator termal) di bawah kulit (subkutan).',
+          'Juga berfungsi sebagai bantalan peredam benturan bagi organ dalam seperti ginjal dan jantung.'
+        ],
+        targetQuestionIndex: 22
+      },
+      {
+        num: 24,
+        category: 'hewan',
+        title: 'Jaringan Saraf (Neuron)',
+        keywords: 'neuron sel saraf menghantarkan impuls saraf dendrit badan sel akson',
+        summary: 'Neuron (sel saraf) merupakan unit fungsional jaringan saraf yang berperan menerima, memproses, dan menghantarkan impuls listrik.',
+        points: [
+          'Dendrit menerima rangsang menuju badan sel; badan sel mengolah informasi; akson menghantarkan impuls menjauhi badan sel.',
+          'Didukung oleh sel-sel neuroglia sebagai penyokong dan pelindung.'
+        ],
+        targetQuestionIndex: 23
+      },
+      {
+        num: 25,
+        category: 'hewan',
+        title: 'Jaringan Tulang Rawan (Kartilago Hialin)',
+        keywords: 'tulang rawan kartilago hialin mengurangi gesekan persendian kondrosit kondrin',
+        summary: 'Jaringan ikat penyokong dengan matriks kondrin yang licin dan elastis, melapisi ujung-ujung tulang persendian untuk mengurangi gesekan.',
+        points: [
+          'Sel tulang rawan disebut kondrosit yang berada di dalam ruang kecil bernama lakuna.',
+          'Meredam tekanan mekanis antar-tulang saat persendian digerakkan.'
+        ],
+        targetQuestionIndex: 24
+      },
+
+      // --- KISI 26 - 30: ANALISIS TERPADU (PG KOMPLEKS) ---
+      {
+        num: 26,
+        category: 'tumbuhan',
+        title: 'Analisis Jenis & Fungsi Meristem (Apikal, Lateral, Interkalar)',
+        keywords: 'analisis meristem apikal lateral interkalar primer sekunder ruas batang',
+        summary: 'Integrasi tiga jenis meristem berdasarkan letaknya: apikal (ujung), lateral (samping/kambium), dan interkalar (pangkal ruas).',
+        points: [
+          'Meristem apikal → pemanjangan ujung akar & tunas (primer).',
+          'Meristem lateral → pembesaran diameter batang dikotil (sekunder).',
+          'Meristem interkalar → pemanjangan ruas batang rumput-rumputan.'
+        ],
+        targetQuestionIndex: 25
+      },
+      {
+        num: 27,
+        category: 'tumbuhan',
+        title: 'Analisis Perbandingan Xilem dan Floem',
+        keywords: 'analisis xilem floem transportasi air mineral sukrosa arah aliran kondisi sel',
+        summary: 'Perbandingan menyeluruh komposisi sel, dinding sel, zat angkut, serta arah aliran antara xilem dan floem.',
+        points: [
+          'Xilem: sel mati berlignin, mengangkut air & mineral satu arah ke atas.',
+          'Floem: sel hidup (pembuluh tapis + sel pengiring), mengangkut sukrosa dua arah.'
+        ],
+        targetQuestionIndex: 26
+      },
+      {
+        num: 28,
+        category: 'tumbuhan',
+        title: 'Analisis Karakteristik Jaringan Tumbuhan (Aerenkim, Kolenkim, Sklerenkim, Rambut Akar, Parenkim)',
+        keywords: 'analisis jaringan tumbuhan aerenkim kolenkim sklerenkim rambut akar parenkim',
+        summary: 'Pemetaan struktur dan fungsi spesifik jaringan parenkim, penguat, dan derivat epidermis tumbuhan.',
+        points: [
+          'Aerenkim (ruang udara), Kolenkim (penguat lentur sel hidup), Sklerenkim (penguat keras berlignin sel mati).',
+          'Rambut akar berasal dari epidermis tanpa kutikula untuk penyerapan air.'
+        ],
+        targetQuestionIndex: 27
+      },
+      {
+        num: 29,
+        category: 'hewan',
+        title: 'Analisis Empat Jaringan Utama Hewan',
+        keywords: 'analisis jaringan hewan epitel ikat otot saraf karakteristik fungsi',
+        summary: 'Perbandingan ciri struktural dasar antara jaringan epitel, jaringan ikat, jaringan otot, dan jaringan saraf pada hewan.',
+        points: [
+          'Epitel: sel rapat, matriks ekstraseluler sangat sedikit.',
+          'Ikat: sel tersebar dalam matriks ekstraseluler melimpah; Otot: kontraktil (aktin-miosin); Saraf: konduksi impuls.'
+        ],
+        targetQuestionIndex: 28
+      },
+      {
+        num: 30,
+        category: 'hewan',
+        title: 'Analisis Jaringan Ikat Penyokong & Penghubung',
+        keywords: 'analisis jaringan ikat tulang keras kartilago tendon ligamen sendi',
+        summary: 'Perbedaan fungsi dan struktur antara tulang keras (osteon), tulang rawan (kartilago), tendon, dan ligamen.',
+        points: [
+          'Tendon menghubungkan otot ke tulang; Ligamen menghubungkan tulang ke tulang.',
+          'Kartilago melapisi ujung sendi (licin/elastis); Tulang keras memiliki matriks bermineral kalsium fosfat.'
+        ],
+        targetQuestionIndex: 29
+      },
+
+      // --- KISI 31 - 40: KONSEP VERIFIKASI (BENAR / SALAH) ---
+      {
+        num: 31,
+        category: 'tumbuhan',
+        title: 'Konsep Kunci Meristem Apikal',
+        keywords: 'verifikasi meristem apikal ujung akar ujung batang pertumbuhan primer',
+        summary: 'Meristem apikal di ujung akar dan ujung tunas batang memang bertanggung jawab atas pertumbuhan memanjang (pertumbuhan primer).',
+        points: [
+          'Jebakan umum: jangan tertukar dengan pertumbuhan melebar/membesar yang dilakukan meristem lateral (kambium).'
+        ],
+        targetQuestionIndex: 30
+      },
+      {
+        num: 32,
+        category: 'tumbuhan',
+        title: 'Konsep Kunci Fungsi Jaringan Floem',
+        keywords: 'verifikasi floem hasil fotosintesis sukrosa bukan air mineral',
+        summary: 'Floem mengangkut hasil fotosintesis (zat organik/sukrosa) dari daun ke seluruh tubuh, BUKAN mengangkut air dan mineral dari akar.',
+        points: [
+          'Jebakan umum: pengangkutan air dan mineral dari akar adalah fungsi XILEM.'
+        ],
+        targetQuestionIndex: 31
+      },
+      {
+        num: 33,
+        category: 'tumbuhan',
+        title: 'Konsep Kunci Dinding Berlignin pada Xilem',
+        keywords: 'verifikasi xilem lignin pengangkutan air kekuatan mekanis batang',
+        summary: 'Dinding sekunder pembuluh xilem yang berlignin memiliki fungsi ganda: saluran transportasi air sekaligus penguat mekanis batang.',
+        points: [
+          'Lignin mencegah pembuluh xilem kempis akibat tekanan negatif tarikan transpirasi.'
+        ],
+        targetQuestionIndex: 32
+      },
+      {
+        num: 34,
+        category: 'tumbuhan',
+        title: 'Konsep Kunci Sel Parenkim Dewasa & Regenerasi',
+        keywords: 'verifikasi parenkim dewasa sel hidup regenerasi penutupan luka',
+        summary: 'Sel-sel parenkim tetap hidup saat dewasa dan mampu membelah kembali (dediferensiasi) untuk menutup luka dan regenerasi jaringan.',
+        points: [
+          'Kemampuan ini dimanfaatkan dalam teknik stek, cangkok, dan kultur jaringan tumbuhan.'
+        ],
+        targetQuestionIndex: 33
+      },
+      {
+        num: 35,
+        category: 'tumbuhan',
+        title: 'Konsep Kunci Meristem Interkalar pada Rumput',
+        keywords: 'verifikasi meristem interkalar rumput dipotong tumbuh kembali ruas batang',
+        summary: 'Rumput dapat tumbuh memanjang kembali setelah dipotong pucuknya karena memiliki meristem interkalar di pangkal ruas batang.',
+        points: [
+          'Meristem interkalar khas pada anggota famili Poaceae (rumput-rumputan, padi, jagung, bambu).'
+        ],
+        targetQuestionIndex: 34
+      },
+      {
+        num: 36,
+        category: 'hewan',
+        title: 'Konsep Kunci Susunan Sel & Matriks Jaringan Epitel',
+        keywords: 'verifikasi jaringan epitel sel rapat matriks ekstraseluler sangat sedikit',
+        summary: 'Jaringan epitel tersusun atas sel-sel yang sangat rapat dengan jumlah matriks ekstraseluler yang sangat sedikit (kebalikan dari jaringan ikat).',
+        points: [
+          'Jebakan umum: matriks ekstraseluler yang melimpah adalah ciri jaringan IKAT, bukan epitel.'
+        ],
+        targetQuestionIndex: 35
+      },
+      {
+        num: 37,
+        category: 'hewan',
+        title: 'Konsep Kunci Struktur Epitel Pipih Selapis Alveolus',
+        keywords: 'verifikasi epitel pipih selapis alveolus difusi gas tipis',
+        summary: 'Satu lapis sel pipih yang sangat tipis pada alveolus memperpendek jarak difusi gas oksigen dan karbon dioksida.',
+        points: [
+          'Bentuk sel gepeng/pipih selapis optimal untuk pertukaran zat cepat secara difusi.'
+        ],
+        targetQuestionIndex: 36
+      },
+      {
+        num: 38,
+        category: 'hewan',
+        title: 'Konsep Kunci Karakteristik Otot Rangka',
+        keywords: 'verifikasi otot rangka melekat tulang berlurik inti di tepi volunter sadar',
+        summary: 'Otot rangka melekat pada tulang, silindris berlurik dengan inti banyak di tepi sel, dan bekerja di bawah kendali kesadaran (volunter).',
+        points: [
+          'Jebakan umum: inti banyak di TEPI sel (bukan di tengah).'
+        ],
+        targetQuestionIndex: 37
+      },
+      {
+        num: 39,
+        category: 'hewan',
+        title: 'Konsep Kunci Percabangan & Diskus Interkalaris Otot Jantung',
+        keywords: 'verifikasi otot jantung bercabang diskus interkalaris sinkron kontraksi',
+        summary: 'Sel otot jantung bercabang dan terhubung melalui diskus interkalaris sehingga impuls listrik menyebar cepat dan kontraksi jantung sinkron.',
+        points: [
+          'Diskus interkalaris hanya dimiliki oleh jaringan otot jantung.'
+        ],
+        targetQuestionIndex: 38
+      },
+      {
+        num: 40,
+        category: 'hewan',
+        title: 'Konsep Kunci Arah Impuls Neuron (Dendrit vs Akson)',
+        keywords: 'verifikasi neuron dendrit menerima impuls akson menghantarkan impuls',
+        summary: 'Dendrit menerima rangsang/impuls menuju badan sel, sedangkan akson (neurit) menghantarkan impuls menjauhi badan sel.',
+        points: [
+          'Jebakan umum: soal sering menukar fungsi antara dendrit dan akson.'
+        ],
+        targetQuestionIndex: 39
       }
     ];
 
     /* =========================================================================
        2. BANK 50 SOAL INTERAKTIF LENGKAP (PETA PRESISI KISI-KISI 1–40 + HOTS)
-       Tipe soal:
-       - 'single'  : Pilihan Ganda Biasa (answer = index angka, misal 0)
-       - 'complex' : Pilihan Ganda Kompleks / Multiple Response (answer = array index, misal [0, 2, 3])
-       - 'tf'      : Benar atau Salah (answer = boolean true atau false)
        ========================================================================= */
     const QUESTIONS = [
       // ==================== NOMOR 1 - 15: PILIHAN GANDA (JARINGAN TUMBUHAN) ====================
@@ -1488,7 +1933,7 @@
         explanation: 'Tulang rawan (kartilago) hialin melapisi permukaan artikular ujung tulang pada persendian untuk menciptakan permukaan yang licin sehingga meminimalkan gesekan dan meredam benturan saat tulang digerakkan.'
       },
 
-      // ==================== NOMOR 26 - 30: PILIHAN GANDA KOMPLEKS (MULTIPLE RESPONSE) ====================
+      // ==================== NOMOR 26 - 30: PILIHAN GANDA KOMPLEKS ====================
       {
         id: 26,
         type: 'complex',
@@ -1565,7 +2010,7 @@
         explanation: 'Pernyataan 1, 2, dan 3 BENAR. Pernyataan 4 SALAH karena tulang keras memiliki matriks padat yang termineralisasi oleh kalsium fosfat dan kalsium karbonat, sedangkan matriks cair berupa plasma adalah ciri jaringan darah.'
       },
 
-      // ==================== NOMOR 31 - 40: BENAR ATAU SALAH (TRUE / FALSE) ====================
+      // ==================== NOMOR 31 - 40: BENAR ATAU SALAH ====================
       {
         id: 31,
         type: 'tf',
@@ -1803,14 +2248,15 @@
     const state = {
       activeTab: 'home',
       moduleFilter: 'all',
-      quizMode: 'practice', // 'practice' | 'exam'
+      searchQuery: '',
+      quizMode: 'practice',
       quizStarted: false,
       quizFinished: false,
       currentIndex: 0,
-      userAnswers: new Array(QUESTIONS.length).fill(null), // single: number, complex: number[], tf: boolean
+      userAnswers: new Array(QUESTIONS.length).fill(null),
       doubtFlags: new Array(QUESTIONS.length).fill(false),
       practiceChecked: new Array(QUESTIONS.length).fill(false),
-      timerSeconds: 60 * 60, // 60 menit
+      timerSeconds: 60 * 60,
       timerInterval: null,
       startTimeTimestamp: null,
       elapsedSeconds: 0,
@@ -1818,9 +2264,21 @@
     };
 
     /* =========================================================================
-       4. INISIALISASI HALAMAN & NAVIGASI TAB
+       4. INISIALISASI HALAMAN & EVENT LISTENER SEARCH REAL-TIME
        ========================================================================= */
     window.onload = function () {
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput) {
+        const handleSearchChange = function () {
+          state.searchQuery = searchInput.value;
+          updateClearButtonVisibility();
+          renderModules();
+        };
+        searchInput.addEventListener('input', handleSearchChange);
+        searchInput.addEventListener('keyup', handleSearchChange);
+        searchInput.addEventListener('change', handleSearchChange);
+      }
+
       renderModules();
       buildQuestionGrids();
     };
@@ -1828,18 +2286,15 @@
     function switchTab(tabName) {
       state.activeTab = tabName;
 
-      // Sembunyikan semua section
       document.getElementById('section-home').classList.add('hidden');
       document.getElementById('section-modul').classList.add('hidden');
       document.getElementById('section-quiz').classList.add('hidden');
 
-      // Reset style tombol navigasi
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.remove('bg-white', 'text-emerald-700', 'shadow-sm');
         btn.classList.add('text-slate-600');
       });
 
-      // Aktifkan tab terpilih
       const activeSection = document.getElementById(`section-${tabName}`);
       const activeNavBtn = document.getElementById(`nav-${tabName}`);
       if (activeSection) activeSection.classList.remove('hidden');
@@ -1848,8 +2303,9 @@
         activeNavBtn.classList.remove('text-slate-600');
       }
 
-      // Jika masuk tab Simulasi Ulangan namun belum pernah mulai, mulai mode latihan default
-      if (tabName === 'quiz' && !state.quizStarted && !state.quizFinished) {
+      if (tabName === 'modul') {
+        renderModules();
+      } else if (tabName === 'quiz' && !state.quizStarted && !state.quizFinished) {
         startQuiz('practice');
       }
 
@@ -1868,94 +2324,281 @@
     }
 
     /* =========================================================================
-       5. LOGIKA BAGIAN 2: MODUL BELAJAR LENGKAP
+       5. LOGIKA SEARCH, FILTER KATEGORI, & MODAL DETAIL KISI-KISI
        ========================================================================= */
+    function updateClearButtonVisibility() {
+      const clearBtn = document.getElementById('clearSearchBtn');
+      const resetAllBtn = document.getElementById('resetAllFiltersBtn');
+      const hasQuery = state.searchQuery.trim().length > 0;
+      const hasCustomFilter = state.moduleFilter !== 'all';
+
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', !hasQuery);
+      }
+      if (resetAllBtn) {
+        resetAllBtn.classList.toggle('hidden', !(hasQuery || hasCustomFilter));
+      }
+    }
+
+    function clearSearchInput() {
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput) {
+        searchInput.value = '';
+        searchInput.focus();
+      }
+      state.searchQuery = '';
+      updateClearButtonVisibility();
+      renderModules();
+    }
+
+    function resetModuleFilters() {
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput) {
+        searchInput.value = '';
+      }
+      state.searchQuery = '';
+      state.moduleFilter = 'all';
+      updateFilterButtonsUI();
+      updateClearButtonVisibility();
+      renderModules();
+    }
+
     function setModuleFilter(filter) {
       state.moduleFilter = filter;
+      updateFilterButtonsUI();
+      updateClearButtonVisibility();
+      renderModules();
+    }
+
+    function updateFilterButtonsUI() {
       document.querySelectorAll('.mod-filter-btn').forEach(btn => {
         btn.classList.remove('bg-white', 'text-emerald-700', 'shadow-sm');
         btn.classList.add('text-slate-600');
       });
-      const activeBtn = document.getElementById(`modFilter-${filter}`);
+      const activeBtn = document.getElementById(`modFilter-${state.moduleFilter}`);
       if (activeBtn) {
         activeBtn.classList.add('bg-white', 'text-emerald-700', 'shadow-sm');
         activeBtn.classList.remove('text-slate-600');
       }
-      renderModules();
     }
 
-    function filterModules() {
-      renderModules();
+    function matchesQuery(item, normalizedQuery) {
+      if (!normalizedQuery) return true;
+      const searchableText = [
+        `kisi ${item.num}`,
+        `nomor ${item.num}`,
+        item.title,
+        item.keywords,
+        item.summary,
+        item.points.join(' ')
+      ].join(' ').toLowerCase();
+      return searchableText.includes(normalizedQuery);
+    }
+
+    function highlightText(text, query) {
+      if (!query) return text;
+      const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`(${escaped})`, 'gi');
+      return text.replace(regex, '<mark class="bg-amber-200 text-slate-900 px-0.5 rounded">$1</mark>');
     }
 
     function renderModules() {
       const container = document.getElementById('moduleCardsContainer');
-      const query = (document.getElementById('moduleSearchInput')?.value || '').toLowerCase().trim();
+      const statusText = document.getElementById('searchStatusText');
+      const diagramsWrapper = document.getElementById('diagramsAndTablesWrapper');
+      if (!container) return;
 
-      const filtered = MODULE_TOPICS.filter(item => {
-        const matchCat = state.moduleFilter === 'all' || item.category === state.moduleFilter;
-        const fullText = `${item.title} ${item.subtitle} ${item.summary} ${item.kisiRefs} ${item.points.join(' ')}`.toLowerCase();
-        const matchQuery = !query || fullText.includes(query);
-        return matchCat && matchQuery;
+      const rawQuery = state.searchQuery.trim();
+      const qLower = rawQuery.toLowerCase();
+
+      // Hitung kecocokan dinamis di masing-masing kategori
+      const allMatches = KISI_MODULES.filter(item => matchesQuery(item, qLower));
+      const plantMatches = allMatches.filter(item => item.category === 'tumbuhan');
+      const animalMatches = allMatches.filter(item => item.category === 'hewan');
+
+      // Perbarui label tombol filter kategori
+      document.getElementById('filterLabel-all').textContent = rawQuery
+        ? `Semua (${allMatches.length})`
+        : 'Semua (40 Kisi)';
+      document.getElementById('filterLabel-tumbuhan').textContent = rawQuery
+        ? `🌿 Tumbuhan (${plantMatches.length})`
+        : '🌿 Tumbuhan (20)';
+      document.getElementById('filterLabel-hewan').textContent = rawQuery
+        ? `🧬 Hewan (${animalMatches.length})`
+        : '🧬 Hewan (20)';
+
+      // Sembunyikan sementara Diagram & Tabel saat user mengetik pencarian agar hasil langsung muncul di layar HP
+      if (diagramsWrapper) {
+        diagramsWrapper.classList.toggle('hidden', rawQuery.length > 0);
+      }
+
+      // Filter akhir sesuai kategori aktif
+      const filtered = allMatches.filter(item => {
+        return state.moduleFilter === 'all' || item.category === state.moduleFilter;
       });
 
+      // Update teks status hasil pencarian
+      if (rawQuery) {
+        const catName = state.moduleFilter === 'all'
+          ? 'Semua Kategori'
+          : (state.moduleFilter === 'tumbuhan' ? 'Jaringan Tumbuhan' : 'Jaringan Hewan');
+        statusText.innerHTML = `Menampilkan <strong>${filtered.length} materi</strong> untuk "<span class="text-emerald-700">${rawQuery}</span>" pada tab <strong>${catName}</strong>.`;
+      } else {
+        statusText.textContent = state.moduleFilter === 'all'
+          ? 'Menampilkan semua 40 kisi-kisi materi terstruktur.'
+          : (state.moduleFilter === 'tumbuhan'
+            ? 'Menampilkan 20 kisi-kisi materi Jaringan Tumbuhan.'
+            : 'Menampilkan 20 kisi-kisi materi Jaringan Hewan.');
+      }
+
+      // Penanganan jika hasil = 0 (termasuk fitur pintar pindah tab otomatis jika ditemukan di kategori sebelah!)
       if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="col-span-full bg-white rounded-2xl p-8 border border-slate-200 text-center space-y-2">
-            <p class="text-2xl">🔍</p>
-            <h4 class="font-bold text-slate-800">Topik materi tidak ditemukan</h4>
-            <p class="text-xs text-slate-500">Coba kata kunci lain seperti "kutikula", "xilem", "alveolus", "neuron", atau reset filter kategori.</p>
-          </div>
-        `;
+        if (rawQuery && allMatches.length > 0) {
+          const foundInPlant = plantMatches.length > 0;
+          const targetCatLabel = foundInPlant ? 'Jaringan Tumbuhan' : 'Jaringan Hewan';
+          const targetCatKey = foundInPlant ? 'tumbuhan' : 'hewan';
+
+          container.innerHTML = `
+            <div class="col-span-full bg-amber-50 rounded-2xl p-5 sm:p-6 border-2 border-amber-200 text-center space-y-3">
+              <p class="text-2xl">💡</p>
+              <h4 class="font-extrabold text-slate-900 text-sm sm:text-base">
+                Tidak ada hasil untuk "${rawQuery}" di tab ${state.moduleFilter === 'hewan' ? 'Jaringan Hewan' : 'Jaringan Tumbuhan'}
+              </h4>
+              <p class="text-xs sm:text-sm text-slate-600">
+                Namun ditemukan <strong>${allMatches.length} materi</strong> yang cocok pada kategori <strong>${targetCatLabel}</strong>!
+              </p>
+              <div class="flex flex-wrap justify-center gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onclick="setModuleFilter('${targetCatKey}')"
+                  class="min-h-[44px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition"
+                >
+                  Ditemukan di ${targetCatLabel} — Tampilkan Hasil (${allMatches.length})
+                </button>
+                <button
+                  type="button"
+                  onclick="setModuleFilter('all')"
+                  class="min-h-[44px] px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 font-bold text-xs sm:text-sm hover:bg-slate-50 transition"
+                >
+                  Tampilkan Semua Kategori
+                </button>
+              </div>
+            </div>
+          `;
+        } else {
+          container.innerHTML = `
+            <div class="col-span-full bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 text-center space-y-3">
+              <p class="text-2xl">🔍</p>
+              <h4 class="font-extrabold text-slate-800 text-sm sm:text-base">Materi "${rawQuery}" tidak ditemukan</h4>
+              <p class="text-xs text-slate-500">Coba kata kunci lain seperti "kutikula", "xilem", "stomata", "alveolus", "otot jantung", atau "neuron".</p>
+              <button
+                type="button"
+                onclick="resetModuleFilters()"
+                class="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold"
+              >
+                Tampilkan Semua 40 Kisi-Kisi
+              </button>
+            </div>
+          `;
+        }
         return;
       }
 
+      // Render daftar kartu Kisi-Kisi interaktif
       container.innerHTML = filtered.map(item => {
         const isPlant = item.category === 'tumbuhan';
         const badgeClass = isPlant
           ? 'bg-emerald-100 text-emerald-800'
           : 'bg-teal-100 text-teal-800';
-        const catLabel = isPlant ? '🌿 Jaringan Tumbuhan' : '🧬 Jaringan Hewan';
+        const catLabel = isPlant ? '🌿 Tumbuhan' : '🧬 Hewan';
 
         return `
-          <article class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4">
-            <div class="space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeClass}">${catLabel}</span>
-                <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">${item.kisiRefs}</span>
+          <article
+            role="button"
+            tabindex="0"
+            onclick="openKisiModal(${item.num})"
+            onkeydown="if(event.key==='Enter'||event.key===' ') openKisiModal(${item.num})"
+            class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 hover:border-emerald-400 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-3 text-left"
+          >
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${badgeClass}">
+                  Kisi #${item.num} • ${catLabel}
+                </span>
+                <span class="text-[11px] font-bold text-emerald-600">Detail →</span>
               </div>
-              <div>
-                <h4 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">${item.title}</h4>
-                <p class="text-xs font-medium text-emerald-700 mt-0.5">${item.subtitle}</p>
-              </div>
-              <p class="text-xs sm:text-sm text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100 leading-relaxed">
-                ${item.summary}
+              <h4 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">
+                ${highlightText(item.title, rawQuery)}
+              </h4>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                ${highlightText(item.summary, rawQuery)}
               </p>
-              <ul class="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                ${item.points.map(pt => `
-                  <li class="flex items-start gap-2">
-                    <span class="text-emerald-600 font-bold mt-0.5">•</span>
-                    <span>${pt}</span>
-                  </li>
-                `).join('')}
-              </ul>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+              <span>Ketuk untuk poin penting</span>
+              <span class="font-bold text-teal-700">Soal Latihan No. ${item.targetQuestionIndex + 1}</span>
             </div>
           </article>
         `;
       }).join('');
     }
 
+    function openKisiModal(kisiNum) {
+      const item = KISI_MODULES.find(m => m.num === kisiNum);
+      if (!item) return;
+
+      const isPlant = item.category === 'tumbuhan';
+      const badge = document.getElementById('modalKisiBadge');
+      badge.textContent = `Kisi-Kisi No. ${item.num}`;
+      badge.className = isPlant
+        ? 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold'
+        : 'px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 text-xs font-extrabold';
+
+      document.getElementById('modalKisiCategory').textContent = isPlant ? '🌿 Jaringan Tumbuhan' : '🧬 Jaringan Hewan';
+      document.getElementById('modalKisiTitle').textContent = item.title;
+      document.getElementById('modalKisiSummary').textContent = item.summary;
+      document.getElementById('modalKisiPoints').innerHTML = item.points.map(pt => `
+        <li class="flex items-start gap-2">
+          <span class="text-emerald-600 font-bold mt-0.5">✓</span>
+          <span>${pt}</span>
+        </li>
+      `).join('');
+
+      const practiceBtn = document.getElementById('modalPracticeKisiBtn');
+      practiceBtn.onclick = function () {
+        closeKisiModal();
+        startQuizAtQuestion('practice', item.targetQuestionIndex);
+      };
+
+      document.getElementById('kisiDetailModal').classList.remove('hidden');
+    }
+
+    function closeKisiModal() {
+      document.getElementById('kisiDetailModal').classList.add('hidden');
+    }
+
+    function inspectDiagram(diagramKey, partTitle, partDesc) {
+      const targetBox = document.getElementById(`diagramInfo-${diagramKey}`);
+      if (!targetBox) return;
+      targetBox.innerHTML = `<strong class="text-slate-900">📌 ${partTitle}:</strong> ${partDesc}`;
+      targetBox.classList.add('ring-2', 'ring-emerald-400');
+      setTimeout(() => targetBox.classList.remove('ring-2', 'ring-emerald-400'), 600);
+    }
+
     /* =========================================================================
-       6. LOGIKA BAGIAN 3: SIMULASI ULANGAN INTERAKTIF (50 SOAL)
+       6. LOGIKA SIMULASI ULANGAN INTERAKTIF (50 SOAL)
        ========================================================================= */
     function startQuiz(mode) {
-      // Hentikan timer lama jika ada
+      startQuizAtQuestion(mode, 0);
+    }
+
+    function startQuizAtQuestion(mode, startIdx = 0) {
       clearInterval(state.timerInterval);
 
       state.quizMode = mode;
       state.quizStarted = true;
       state.quizFinished = false;
-      state.currentIndex = 0;
+      state.currentIndex = startIdx;
       state.userAnswers = new Array(QUESTIONS.length).fill(null);
       state.doubtFlags = new Array(QUESTIONS.length).fill(false);
       state.practiceChecked = new Array(QUESTIONS.length).fill(false);
@@ -1963,7 +2606,6 @@
       state.startTimeTimestamp = Date.now();
       state.elapsedSeconds = 0;
 
-      // Switch ke tab quiz secara visual tanpa memicu loop startQuiz
       state.activeTab = 'quiz';
       document.getElementById('section-home').classList.add('hidden');
       document.getElementById('section-modul').classList.add('hidden');
@@ -1976,11 +2618,9 @@
       quizNav.classList.add('bg-white', 'text-emerald-700', 'shadow-sm');
       quizNav.classList.remove('text-slate-600');
 
-      // Tampilkan view aktif ujian, sembunyikan view hasil
       document.getElementById('quizActiveView').classList.remove('hidden');
       document.getElementById('quizResultView').classList.add('hidden');
 
-      // Atur badge mode & timer
       const modeBadge = document.getElementById('quizModeBadge');
       const desktopTimer = document.getElementById('desktopTimerBox');
       const mobileTimer = document.getElementById('mobileTimerBadge');
@@ -1995,13 +2635,17 @@
         startExamTimer();
         showToast('Simulasi Ulangan 60 menit dimulai. Selamat mengerjakan!', '⏱️');
       } else {
-        modeBadge.textContent = '💡 Mode Latihan (Pembahasan Langsung)';
+        modeBadge.textContent = '💡 Mode Latihan';
         modeBadge.className = 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold';
         desktopTimer.classList.add('hidden');
         desktopTimer.classList.remove('flex');
         mobileTimer.classList.add('hidden');
         mobileTimer.classList.remove('flex');
-        showToast('Mode Latihan aktif. Pilih jawaban lalu klik Cek Jawaban.', '💡');
+        if (startIdx > 0) {
+          showToast(`Membuka Soal No. ${startIdx + 1} sesuai kisi-kisi yang kamu pilih.`, '🎯');
+        } else {
+          showToast('Mode Latihan aktif. Pilih jawaban lalu klik Cek Jawaban.', '💡');
+        }
       }
 
       renderQuestion();
@@ -2034,7 +2678,6 @@
       document.getElementById('desktopTimerText').textContent = formatted;
       document.getElementById('mobileTimerText').textContent = formatted;
 
-      // Peringatan warna merah saat sisa < 5 menit
       const box = document.getElementById('desktopTimerBox');
       if (state.timerSeconds <= 300) {
         box.classList.remove('bg-amber-50', 'border-amber-200', 'text-amber-800');
@@ -2051,14 +2694,12 @@
       const userAns = state.userAnswers[idx];
       const isChecked = state.quizMode === 'practice' && state.practiceChecked[idx];
 
-      // Header counter & progress
       document.getElementById('quizQuestionCounter').textContent = `Soal ${idx + 1} dari ${QUESTIONS.length}`;
       const answeredCount = countAnsweredQuestions();
       document.getElementById('quizProgressBar').style.width = `${((idx + 1) / QUESTIONS.length) * 100}%`;
       document.getElementById('desktopAnsweredCount').textContent = answeredCount;
       document.getElementById('mobileAnsweredCount').textContent = answeredCount;
 
-      // Badges kategori, kisi-kisi, tipe soal
       const catBadge = document.getElementById('questionCategoryBadge');
       catBadge.textContent = q.category;
       catBadge.className = q.category === 'Jaringan Tumbuhan'
@@ -2084,10 +2725,8 @@
         promptHint.classList.add('hidden');
       }
 
-      // Teks Soal (mendukung line break \n)
       document.getElementById('questionText').innerHTML = q.question.replace(/\n/g, '<br/>');
 
-      // Render Opsi berdasarkan tipe soal
       const optionsContainer = document.getElementById('optionsContainer');
       optionsContainer.innerHTML = '';
 
@@ -2117,12 +2756,12 @@
           btn.type = 'button';
           btn.disabled = isChecked;
           btn.onclick = () => selectSingleOption(optIdx);
-          btn.className = `w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 transition-all flex items-start gap-3.5 ${cardStyle}`;
+          btn.className = `min-h-[50px] w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 transition-all flex items-start gap-3 ${cardStyle}`;
           btn.innerHTML = `
-            <span class="w-8 h-8 rounded-xl border font-bold text-xs sm:text-sm flex items-center justify-center shrink-0 mt-0.5 ${circleStyle}">
+            <span class="pointer-events-none w-8 h-8 rounded-xl border font-bold text-xs sm:text-sm flex items-center justify-center shrink-0 mt-0.5 ${circleStyle}">
               ${letters[optIdx]}
             </span>
-            <span class="text-xs sm:text-sm text-slate-800 leading-relaxed font-medium pt-1">${optText}</span>
+            <span class="pointer-events-none text-xs sm:text-sm text-slate-800 leading-relaxed font-medium pt-1">${optText}</span>
           `;
           optionsContainer.appendChild(btn);
         });
@@ -2157,12 +2796,12 @@
           btn.type = 'button';
           btn.disabled = isChecked;
           btn.onclick = () => toggleComplexOption(optIdx);
-          btn.className = `w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 transition-all flex items-start gap-3.5 ${cardStyle}`;
+          btn.className = `min-h-[50px] w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 transition-all flex items-start gap-3 ${cardStyle}`;
           btn.innerHTML = `
-            <span class="w-7 h-7 rounded-lg border-2 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 ${boxStyle}">
+            <span class="pointer-events-none w-7 h-7 rounded-lg border-2 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 ${boxStyle}">
               ✓
             </span>
-            <span class="text-xs sm:text-sm text-slate-800 leading-relaxed font-medium pt-0.5">${optText}</span>
+            <span class="pointer-events-none text-xs sm:text-sm text-slate-800 leading-relaxed font-medium pt-0.5">${optText}</span>
           `;
           optionsContainer.appendChild(btn);
         });
@@ -2173,7 +2812,7 @@
         ];
 
         const gridDiv = document.createElement('div');
-        gridDiv.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3.5';
+        gridDiv.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
 
         tfChoices.forEach(item => {
           const isSelected = userAns === item.val;
@@ -2197,10 +2836,10 @@
           btn.type = 'button';
           btn.disabled = isChecked;
           btn.onclick = () => selectTFOption(item.val);
-          btn.className = `p-4 rounded-2xl border-2 text-left transition-all flex items-center gap-3.5 ${cardStyle}`;
+          btn.className = `min-h-[64px] p-4 rounded-2xl border-2 text-left transition-all flex items-center gap-3.5 ${cardStyle}`;
           btn.innerHTML = `
-            <span class="text-2xl">${item.icon}</span>
-            <div>
+            <span class="pointer-events-none text-2xl">${item.icon}</span>
+            <div class="pointer-events-none">
               <p class="font-extrabold text-sm sm:text-base text-slate-900">${item.label}</p>
               <p class="text-xs text-slate-500 mt-0.5">${item.desc}</p>
             </div>
@@ -2211,7 +2850,6 @@
         optionsContainer.appendChild(gridDiv);
       }
 
-      // Kontrol Tombol Cek Jawaban & Box Pembahasan (Mode Latihan)
       const practiceCheckBar = document.getElementById('practiceCheckBar');
       const explanationBox = document.getElementById('explanationBox');
 
@@ -2228,18 +2866,16 @@
         explanationBox.classList.add('hidden');
       }
 
-      // Tombol Ragu-ragu
       const doubtBtn = document.getElementById('btnDoubt');
       const doubtLabel = document.getElementById('doubtLabel');
       if (state.doubtFlags[idx]) {
-        doubtBtn.className = 'px-4 py-2.5 rounded-xl border-2 border-amber-500 bg-amber-400 text-slate-900 font-extrabold text-xs sm:text-sm transition flex items-center gap-1.5';
-        doubtLabel.textContent = 'Ditandai Ragu-ragu';
+        doubtBtn.className = 'min-h-[44px] px-3.5 sm:px-4 py-2.5 rounded-xl border-2 border-amber-500 bg-amber-400 text-slate-900 font-extrabold text-xs sm:text-sm transition flex items-center gap-1.5';
+        doubtLabel.textContent = 'Ditandai Ragu';
       } else {
-        doubtBtn.className = 'px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs sm:text-sm transition flex items-center gap-1.5';
-        doubtLabel.textContent = 'Tandai Ragu-ragu';
+        doubtBtn.className = 'min-h-[44px] px-3.5 sm:px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs sm:text-sm transition flex items-center gap-1.5';
+        doubtLabel.textContent = 'Ragu-ragu';
       }
 
-      // Disable tombol Sebelumnya di soal pertama
       document.getElementById('btnPrevQuestion').disabled = idx === 0;
       document.getElementById('btnNextQuestion').disabled = idx === QUESTIONS.length - 1;
 
@@ -2302,7 +2938,7 @@
         document.getElementById('explanationTitle').className = 'font-extrabold text-sm sm:text-base text-rose-900';
       }
 
-      document.getElementById('explanationCorrectText').textContent = `Kunci Jawaban: ${formatCorrectAnswerText(q)}`;
+      document.getElementById('explanationCorrectText').innerHTML = `Kunci Jawaban: ${formatCorrectAnswerText(q)}`;
       document.getElementById('explanationCorrectText').className = isCorrect
         ? 'text-xs sm:text-sm font-bold text-emerald-800'
         : 'text-xs sm:text-sm font-bold text-rose-800';
@@ -2368,7 +3004,7 @@
         const isAnswered = isQuestionAnswered(idx);
         const isDoubt = state.doubtFlags[idx];
 
-        let baseClass = 'h-9 rounded-xl text-xs font-bold transition flex items-center justify-center ';
+        let baseClass = 'min-h-[40px] rounded-xl text-xs font-bold transition flex items-center justify-center ';
         if (isDoubt) {
           baseClass += 'bg-amber-400 text-slate-900 ';
         } else if (isAnswered) {
@@ -2462,11 +3098,9 @@
       state.quizFinished = true;
       state.elapsedSeconds = Math.max(1, Math.floor((Date.now() - state.startTimeTimestamp) / 1000));
 
-      // Sembunyikan badge timer mobile
       document.getElementById('mobileTimerBadge').classList.add('hidden');
       document.getElementById('mobileTimerBadge').classList.remove('flex');
 
-      // Hitung skor total & per kategori
       let correctTotal = 0;
       let plantTotal = 0, plantCorrect = 0;
       let animalTotal = 0, animalCorrect = 0;
@@ -2503,7 +3137,6 @@
 
       const finalScore = Math.round((correctTotal / QUESTIONS.length) * 100);
 
-      // Predikat nilai
       const predBadge = document.getElementById('resultPredicateBadge');
       if (finalScore >= 85) {
         predBadge.textContent = '🏆 Sangat Kompeten (A)';
@@ -2527,7 +3160,6 @@
       const s = state.elapsedSeconds % 60;
       document.getElementById('resultTimeSpent').textContent = `${m}m ${s}d`;
 
-      // Render Grafik Batang Penguasaan
       const barsData = [
         { label: '🌿 Materi Jaringan Tumbuhan', correct: plantCorrect, total: plantTotal, color: 'bg-emerald-500' },
         { label: '🧬 Materi Jaringan Hewan', correct: animalCorrect, total: animalTotal, color: 'bg-teal-500' },
@@ -2551,7 +3183,6 @@
         `;
       }).join('');
 
-      // Render topik yang perlu ditingkatkan
       const weakContainer = document.getElementById('weakTopicsContainer');
       if (weakTopics.length === 0) {
         weakContainer.innerHTML = '<span class="text-xs font-bold text-emerald-700">Sempurna! Tidak ada kisi-kisi yang salah dijawab.</span>';
@@ -2563,7 +3194,6 @@
         `).join('') + (weakTopics.length > 12 ? `<span class="text-xs text-amber-800 font-semibold py-1">+${weakTopics.length - 12} kisi-kisi lainnya (lihat daftar review di bawah)</span>` : '');
       }
 
-      // Tampilkan halaman hasil
       document.getElementById('quizActiveView').classList.add('hidden');
       document.getElementById('quizResultView').classList.remove('hidden');
 
@@ -2614,18 +3244,18 @@
       }
 
       listContainer.innerHTML = items.map(({ q, idx, isCorrect, userAnsText, correctAnsText }) => `
-        <div class="bg-white rounded-2xl p-5 sm:p-6 border-l-4 ${isCorrect ? 'border-l-emerald-500' : 'border-l-rose-500'} border border-slate-200 shadow-sm space-y-3">
+        <div class="bg-white rounded-2xl p-4 sm:p-6 border-l-4 ${isCorrect ? 'border-l-emerald-500' : 'border-l-rose-500'} border border-slate-200 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold">Soal #${idx + 1}</span>
               <span class="text-xs font-semibold text-slate-500">${q.kisi}</span>
             </div>
             <span class="px-3 py-1 rounded-full text-xs font-bold ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
-              ${isCorrect ? '✅ Benar' : '❌ Salah / Tidak Dijawab'}
+              ${isCorrect ? '✅ Benar' : '❌ Salah / Kosong'}
             </span>
           </div>
 
-          <p class="text-sm font-bold text-slate-900 leading-relaxed">${q.question.replace(/\n/g, '<br/>')}</p>
+          <p class="text-xs sm:text-sm font-bold text-slate-900 leading-relaxed">${q.question.replace(/\n/g, '<br/>')}</p>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
             <div class="p-3 rounded-xl ${isCorrect ? 'bg-emerald-50/70 border border-emerald-200' : 'bg-rose-50/70 border border-rose-200'}">
